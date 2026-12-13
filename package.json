@@ -9,16 +9,18 @@
     "fetch-assets": "node scripts/fetch_assets.mjs",
     "studio": "remotion studio examples/pirate_ship/index.ts",
     "still": "remotion still examples/pirate_ship/index.ts PirateShip out/test.png --frame=120 --scale=0.5 --gl=angle --timeout=120000",
-    "render:test": "remotion render examples/pirate_ship/index.ts PirateShip out/test.mp4 --scale=0.5 --gl=angle --concurrency=2 --timeout=120000",
-    "render:clean": "remotion render examples/pirate_ship/index.ts PirateShipNoCaptions out/clean.mp4 --scale=0.5 --gl=angle --concurrency=2 --timeout=120000",
-    "render": "remotion render examples/pirate_ship/index.ts PirateShip out/pirate_ship.mp4 --gl=angle --concurrency=2 --timeout=120000",
+    "render:test": "remotion render examples/pirate_ship/index.ts PirateShip out/test.mp4 --scale=0.5 --gl=angle --concurrency=1 --timeout=120000",
+    "render:clean": "remotion render examples/pirate_ship/index.ts PirateShipNoCaptions out/clean.mp4 --scale=0.5 --gl=angle --concurrency=1 --timeout=120000",
+    "render": "remotion render examples/pirate_ship/index.ts PirateShip out/pirate_ship.mp4 --gl=angle --concurrency=1 --timeout=120000",
     "check": "esbuild examples/pirate_ship/checks.ts --bundle --platform=node --outfile=out/checks.cjs --log-level=error && node out/checks.cjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "studio:testbed": "remotion studio shorts/testbed/index.ts",
     "check:testbed": "esbuild shorts/testbed/checks.ts --bundle --platform=node --outfile=out/checks_testbed.cjs --log-level=error && node out/checks_testbed.cjs",
     "still:testbed": "remotion still shorts/testbed/index.ts Testbed out/testbed.png --frame=120 --scale=0.5 --gl=angle --timeout=120000",
-    "render:testbed": "remotion render shorts/testbed/index.ts Testbed out/testbed.mp4 --scale=0.5 --gl=angle --concurrency=2 --timeout=120000",
-    "draft-words": "python3 audio/draft_words.py"
+    "render:testbed": "remotion render shorts/testbed/index.ts Testbed out/testbed.mp4 --scale=0.5 --gl=angle --concurrency=1 --timeout=120000",
+    "draft-words": "python3 audio/draft_words.py",
+    "tear:testbed": "python3 checkers/tear_scan.py out/testbed.mp4 out/tear --step 1",
+    "cues:testbed": "esbuild shorts/testbed/cues.ts --bundle --platform=node --format=esm --outfile=out/cues_testbed.mjs --log-level=error && node out/cues_testbed.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "8.17.10",

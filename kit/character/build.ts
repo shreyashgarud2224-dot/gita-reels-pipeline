@@ -247,7 +247,12 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   ring.position.copy(head.position); ring.scale.setScalar(kc);
   ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf0, yf0, toCam)); g.add(ring);
   // skin: irregular ball facing the camera (the head outline does not turn with the body)
-  const skin = new THREE.Mesh(once(`gSkin|${seed}`, () => skinGeo(seed)), skinMat); skin.position.copy(head.position); skin.scale.setScalar(kc); skin.quaternion.copy(ring.quaternion); g.add(skin);
+  const skin = new THREE.Mesh(once(`gSkin|${seed}`, () => skinGeo(seed)), skinMat); skin.position.copy(head.position); skin.scale.setScalar(kc); skin.quaternion.copy(ring.quaternion);
+  // the head ball is the FACE PLATE: in the reference shorts it stays near-white whatever the scene light does
+  // (RGB 249,246,245 in a night shot, 214,210,214 in daylight). applySiteLight gives anything marked `plate`
+  // its own light, so the plate can stay bright while the costume and the set take the real light.
+  skin.userData.plate = true;
+  g.add(skin);
   // bandana: cap with polka dots, gradient and a sheen patch; ink edge; knot at the back
   if (sty.hair) head.add(makeHair(sty.hair, env.light));
   if (sty.hat) { const o = makeHat(sty.hat, env.light); o.position.y += pose.head?.hatY ?? 0; o.rotation.x += pose.head?.hatTilt ?? 0; head.add(o); }

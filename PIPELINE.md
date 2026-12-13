@@ -71,3 +71,43 @@ the real CC0 assets.
 ---
 
 Upstream's licence and credits are kept unchanged in `LICENSE`, `LICENSE-mr-omi` and `NOTICE.md`.
+
+## 7 · Sound cues from the animation — `kit/production/cues.ts`
+
+The kit's `audio/sound.py` mixes a voice, timed effects and a music bed from a `cues.json`, but says the cue times
+"come from the animation code, never typed by hand" — without giving you a way to get them out. This does that:
+
+- `stepCues(plan)` reads the same `StepPlan` the legs are posed from, so re-timing a walk re-times its footsteps;
+- `breakCues(seq)` puts a sound on every shot change straight from the sequence;
+- `cueGaps()` reports stretches over 4 s with no effect before you mix, which is the warning `sound.py` gives
+  you only afterwards.
+
+```
+npm run cues:testbed      # writes shorts/testbed/audio/cues.json and prints it as a spot sheet
+```
+
+## 8 · `checkers/tear_scan.py` — torn frames
+
+Remotion's `--concurrency=2` renders frames in parallel browser tabs. A three.js canvas caught mid-redraw is
+captured as two halves of two different draws: the top of the picture repeats lower down, split by a hard seam.
+**Measured on the testbed short: 74 of 620 frames torn at concurrency 2, 0 at concurrency 1.** It never shows when
+scrubbing in the studio, only in the rendered file.
+
+Every `render*` script in `package.json` now uses `--concurrency=1`, `references/known_errors.md` describes it,
+and `tear_scan.py` catches it. `flaw_scan.py` does not: a torn frame is not black, white, frozen or a pop.
+
+```
+npm run tear:testbed      # TEAR RESULT: PASS
+```
+
+## The full loop for one short
+
+```
+python3 audio/draft_words.py shorts/<n>/script.txt --out shorts/<n>/voice/words.json   # block out before recording
+npm run check:testbed        # the edit, the camera and every contact, without rendering
+npm run studio:testbed       # scrub it
+npm run cues:testbed         # the spot sheet for the mix
+npm run render:testbed       # 540x960 test
+npm run tear:testbed         # no torn frames
+# then: record the voice → voice_prep.py overwrites words.json → everything re-times itself → final render
+```

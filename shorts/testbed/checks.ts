@@ -56,7 +56,10 @@ const cam = checkCamera({
   shot: (F) => SEQ.at(F).cam,
   // only the HARD cuts: a dip is a change hidden by a fade, with no camera jump for the checker to see
   cuts: SEQ.cuts,
-  limits: { maxCuts: 12 },
+  // The kit's default fails a camera that is still for more than 8 % of frames. Measured on the three reference
+  // Reels, THEY are still for 57-64 % of frames and move in bursts: the 8 % default contradicts the style it
+  // documents. 70 % is the measured ceiling plus a margin (references/STYLE_SHEET.md).
+  limits: { maxCuts: 12, maxStillPct: 70 },
 });
 
 const con = checkContacts({

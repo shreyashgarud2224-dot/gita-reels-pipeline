@@ -62,3 +62,18 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | The end does not close the loop | the last shot was planned without looking at f0 | last row of the sheet = same subject, centre, size and speed as f0 |
 | Fixing what no longer failed | outdated review list | confirm the fault is still there before touching it |
 | Effort spent on reading | whole guides, logs or images | grep sections, `tail` logs, look at ~800 px sheets and full-res crops |
+
+## Torn frames: the picture drawn twice with a hard horizontal seam
+**Symptom.** A frame here and there has the top of the picture repeated lower down, split by a hard horizontal
+line. On a 960 px test frame the seam sits near the middle. Scrubbing in the studio never shows it; it only
+appears in the rendered file, on a handful of frames.
+
+**Cause.** `--concurrency=2` (and higher) renders frames in several headless browser tabs at once. A three.js
+canvas caught mid-redraw is captured as two halves of two different draws.
+
+**Fix.** Render with `--concurrency=1`. Measured on the testbed short: 2 of 124 sampled frames torn at
+concurrency 2, none at concurrency 1. The render takes about twice as long; a torn frame in a posted Reel costs
+more than the wait.
+
+**Catch it.** `python3 checkers/tear_scan.py out/<name>.mp4 out/tear --step 1` before delivering anything.
+`flaw_scan.py` does not catch this: a torn frame is not a black, white, frozen or pop frame.

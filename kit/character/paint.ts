@@ -417,14 +417,18 @@ export interface Lamp { pos: [number, number, number]; color: string; strength: 
 export interface Grate { x0: number; x1: number; z: number; y: number; n: number; bar: number; slats?: boolean; dir: [number, number, number]; color: string; strength: number }
 /** point light in world METRES with a strong falloff 1/(1+(r/r0)²): match, candle */
 export interface Spot { pos: [number, number, number]; color: string; strength: number; r0: number }
-export interface SiteLight { color?: string; ambient?: string; lamps?: Lamp[]; grate?: Grate; spot?: Spot }
+/** `plate`: the light for anything marked `userData.plate` (the head ball). The reference keeps the face plate
+ *  near-white in every scene, lit or not — it reads as a graphic element, not a lit surface. Leave it out and
+ *  the plate takes the same light as everything else (the kit's original behaviour). */
+export interface SiteLight { color?: string; ambient?: string; plate?: { color?: string; ambient?: string }; lamps?: Lamp[]; grate?: Grate; spot?: Spot }
 const linear = (h: string) => rgb(h);
 /** Puts the site light on every painted material of an object (character, hat, props). Pure function of the value: call it every frame. */
 export function applySiteLight(obj: THREE.Object3D, l?: SiteLight) {
   const col = l?.color ? linear(l.color) : new THREE.Vector3(1, 1, 1), amb = l?.ambient ? linear(l.ambient) : new THREE.Vector3(1, 1, 1), pl = (l?.lamps ?? []).slice(0, 2);
   obj.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.ShaderMaterial | undefined; const u = m?.uniforms; if (!u?.uLightColor) return;
-    u.uLightColor.value.copy(col); u.uAmbient.value.copy(amb);
+    const pt = o.userData.plate ? l?.plate : undefined;
+    u.uLightColor.value.copy(pt?.color ? linear(pt.color) : col); u.uAmbient.value.copy(pt?.ambient ? linear(pt.ambient) : amb);
     for (let i = 0; i < 2; i++) { const p = pl[i]; u.uPLF.value[i] = p ? p.strength : 0; if (p) { u.uPLP.value[i].set(...p.pos); u.uPLC.value[i].copy(linear(p.color)); u.uPLR.value[i] = p.reach; } }
     if (!u.uGrB) return; const rj = l?.grate, fo = l?.spot;
     u.uGrB.value.set(rj?.n ?? 0, rj?.bar ?? 0, rj ? rj.strength : 0, rj?.slats ? 1 : 0); if (rj) { u.uGrA.value.set(rj.x0, rj.x1, rj.z, rj.y); u.uGrDir.value.set(...rj.dir).normalize(); u.uGrC.value.copy(linear(rj.color)); }

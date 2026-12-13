@@ -17,7 +17,8 @@ export interface SequenceLimits {
   maxShotFrames?: number;
   /** a camera that moves less than this over a whole shot reads as a freeze */
   minTravelPerShot?: number;
-  /** px/frame at 720p, measured as metres/frame here: a move faster than this smears */
+  /** metres per frame. The reference bursts peak at 10-13 px/f of a 1280-high frame, which is a fast move, not a
+   *  smear: this is calibrated to allow a burst and still catch a camera that teleports. */
   maxStepPerFrame?: number;
   maxRoll?: number;
   maxFov?: number;
@@ -28,7 +29,7 @@ const DEF: Required<SequenceLimits> = {
   minShotFrames: 24,
   maxShotFrames: 420,
   minTravelPerShot: 0.06,
-  maxStepPerFrame: 0.22,
+  maxStepPerFrame: 0.30,
   maxRoll: 18,
   maxFov: 112,
 };

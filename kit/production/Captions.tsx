@@ -24,9 +24,12 @@ export interface CaptionStyle {
   uppercase?: boolean;
 }
 
+// Measured on the reference (references/STYLE_SHEET.md): cap height 3.5 % of the frame height, the text centred at
+// 70.6 % of the height, a 10 px dark outline at 1080 wide, and ONE OR TWO words on screen — never a whole sentence.
+// Cap height is about 0.72 of the font size, so 3.5 % of 1920 ≈ 67 px of cap ≈ 93 px of font.
 export const CAPTION_DEFAULT: Required<CaptionStyle> = {
-  bottom: 520,
-  size: 76,
+  bottom: 512,
+  size: 93,
   font: "Arial Black, Arial, sans-serif",
   color: "#ffffff",
   active: "#ffd23a",
@@ -65,7 +68,9 @@ export const Captions: React.FC<{ lines: Line[]; style?: CaptionStyle }> = ({ li
                 opacity: shown ? 1 : 0,
                 WebkitTextStroke: `${S.strokeWidth}px ${S.stroke}`,
                 paintOrder: "stroke",
-                marginRight: 22,
+                // the stroke grows each word by strokeWidth on every side, so a fixed 22 px gap disappears:
+                // keep the gap in proportion to the stroke, or two words run together ("EVERYMORNING")
+                marginRight: S.strokeWidth * 2 + 16,
                 display: "inline-block",
                 transform: `scale(${on ? 1.08 : 1})`,
               }}

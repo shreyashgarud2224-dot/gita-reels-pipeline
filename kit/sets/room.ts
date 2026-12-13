@@ -205,3 +205,41 @@ export const windowLight = (
 
   return { sun: [-sun.x, -sun.y, -sun.z] as [number, number, number], pool: quad, land: [land.x, 0, land.z] as [number, number, number] };
 };
+
+/**
+ * A bright unlit plate filling a window opening. Measured on the reference Reels, a frame reaches a 98th
+ * percentile luminance of about 0.80 — it always has something genuinely bright in it (sky, fire, a lamp).
+ * An interior lit only by bounce tops out around 0.65 and reads as flat however correct the rest is.
+ * The plate is not inked and is unlit, so it keeps its brightness whatever the scene light does.
+ */
+export const skyPlate = (
+  parent: THREE.Object3D,
+  win: { pos: [number, number, number]; normal: [number, number, number]; w: number; h: number },
+  o: { top?: string; bottom?: string; brightness?: number; inset?: number } = {},
+) => {
+  const c = document.createElement("canvas");
+  c.width = 8;
+  c.height = 128;
+  const g = c.getContext("2d")!;
+  const grad = g.createLinearGradient(0, 0, 0, 128);
+  grad.addColorStop(0, o.top ?? "#7FB6F0");
+  grad.addColorStop(0.62, o.bottom ?? "#DCEBFA");
+  grad.addColorStop(1, "#F2F0E2");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 8, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+
+  const m = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false });
+  const k = o.brightness ?? 1;
+  m.color.setScalar(k);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(win.w - (o.inset ?? 0.06), win.h - (o.inset ?? 0.06)), m);
+  const n = new THREE.Vector3(...win.normal);
+  plate.position.set(...win.pos);
+  plate.position.addScaledVector(n, -0.03);           // just inside the opening
+  plate.lookAt(plate.position.clone().addScaledVector(n, -1));
+  plate.userData.noInk = true;
+  plate.renderOrder = -1;
+  parent.add(plate);
+  return plate;
+};

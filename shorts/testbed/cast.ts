@@ -3,27 +3,30 @@
 import type { Style3 } from "../../kit/character/build";
 import type { Face } from "../../kit/character/skeleton";
 
-const SKIN = "#FFF1E0";
+const SKIN = "#FFFBF4";
 const BASE = {
   stripeA: "#5566c8",
   stripeB: "#F6EFE6",
   bandana: "#5566c8",
   dots: "#F6EFE6",
   skin: SKIN,
-  skinShade: [0.84, 0.80, 0.94] as [number, number, number],
+  // barely shaded, and neutral: the reference face is near-white on both sides
+  skinShade: [0.94, 0.925, 0.95] as [number, number, number],
 };
 
-const INDIGO = "#3B4C9C", CLAY = "#C9603A", CREAM = "#F6EEE2", OCHRE = "#D79A3C";
+// The reference costumes are mid-saturated solids with a trim, read against a near-white face plate. A cream
+// tunic under a cream plate gave no contrast at all, so the student wears the indigo and the cream is the trim.
+const INDIGO = "#3A4C92", CLAY = "#B35840", CREAM = "#E8DCC4", OCHRE = "#C79752";
 
 export interface CastMember { id: string; style: Style3; face: Face }
 
-/** THE STUDENT: plain cream kurta-ish tunic, dark hair, one worried brow. */
+/** THE STUDENT: plain indigo kurta-ish tunic with a cream sash, dark hair, one worried brow. */
 export const STUDENT: CastMember = {
   id: "student",
   style: {
     ...BASE,
     width: 1.0,
-    clothes: [{ t: "plain", color: CREAM }, { t: "band", s0: 0.26, s1: 0.42, color: INDIGO }],
+    clothes: [{ t: "plain", color: INDIGO }, { t: "band", s0: 0.26, s1: 0.42, color: CREAM }],
     hat: null,
     hair: { color: "#2A211E", theta: 1.0 },
   },

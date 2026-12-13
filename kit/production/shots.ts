@@ -77,3 +77,41 @@ export const creep = (at: ShotCam, k = 0.025): ((f: number, u: number) => ShotCa
     const t = smoother(u) * k;
     return { ...at, pos: mix3(at.pos, at.target, t), fov: at.fov * (1 - t * 0.5) };
   };
+
+// ---------------- HOLD, THEN BURST ----------------
+// Measured on the reference Reels (references/STYLE_SHEET.md): the camera is still for about 60 % of the running
+// time and, when it moves, it moves at 10-13 px per frame with the peak speed at the FIRST frame of the move.
+// A uniform slow `push()` through every shot is the opposite pattern — never still, never decisive — and it
+// measures as a camera that does not move at all. Use `keys()` for anything that is not a deliberate slow push.
+
+/** peak speed at the first frame of the move, decaying away: the shape the reference moves were measured to have */
+export const easeOutBurst = (x: number) => 1 - (1 - clamp01(x)) ** 4;
+
+export interface CamKey {
+  /** the shot-local frame this camera is reached ON */
+  f: number;
+  cam: ShotCam;
+  /** how many frames the move INTO this key takes (default 10; the reference bursts decay over 8-10) */
+  over?: number;
+}
+
+/**
+ * A camera that holds on each key and bursts to the next. Between keys it is genuinely still, which is what the
+ * reference does; the move is an ease-out burst arriving exactly on the key's frame.
+ */
+export const keys = (ks: CamKey[]): ((f: number, u: number) => ShotCam) => {
+  if (!ks.length) throw new Error("keys(): give at least one camera key");
+  const sorted = [...ks].sort((a, b) => a.f - b.f);
+  return (f) => {
+    if (f <= sorted[0].f) return sorted[0].cam;
+    for (let i = 1; i < sorted.length; i++) {
+      const k = sorted[i];
+      if (f >= k.f) continue;
+      const n = k.over ?? 10;
+      const start = k.f - n;
+      if (f <= start) return sorted[i - 1].cam;          // a real hold, not a creep
+      return mixCam(sorted[i - 1].cam, k.cam, easeOutBurst((f - start) / n));
+    }
+    return sorted[sorted.length - 1].cam;
+  };
+};

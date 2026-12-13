@@ -1,0 +1,71 @@
+[
+ {
+  "f": 181,
+  "sfx": "cloth",
+  "db": -18,
+  "note": "he sinks over the page"
+ },
+ {
+  "f": 202,
+  "sfx": "footsteps",
+  "db": -17,
+  "pan": 0.22,
+  "seed": 0,
+  "rate": 0.95,
+  "note": "step 1/5"
+ },
+ {
+  "f": 213,
+  "sfx": "footsteps",
+  "db": -17,
+  "pan": -0.22,
+  "seed": 1,
+  "rate": 1,
+  "note": "step 2/5"
+ },
+ {
+  "f": 223,
+  "sfx": "footsteps",
+  "db": -17,
+  "pan": 0.22,
+  "seed": 2,
+  "rate": 1.05,
+  "note": "step 3/5"
+ },
+ {
+  "f": 234,
+  "sfx": "footsteps",
+  "db": -17,
+  "pan": -0.22,
+  "seed": 3,
+  "rate": 0.95,
+  "note": "step 4/5"
+ },
+ {
+  "f": 244,
+  "sfx": "footsteps",
+  "db": -17,
+  "pan": 0.22,
+  "seed": 4,
+  "rate": 1,
+  "note": "step 5/5"
+ },
+ {
+  "f": 438,
+  "sfx": "page",
+  "db": -15,
+  "note": "he looks up"
+ },
+ {
+  "f": 529,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 540,
+  "sfx": "page turn",
+  "db": -13,
+  "note": "he reads one line"
+ }
+]

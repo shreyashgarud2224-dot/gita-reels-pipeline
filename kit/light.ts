@@ -210,3 +210,33 @@ export const skyBlend = async (scene: THREE.Scene, gl: THREE.WebGLRenderer, urls
   };
   return { dome, env, set };
 };
+
+// ---------------- ENVIRONMENT LIGHT WITHOUT A DOWNLOAD ----------------
+// `setSky` / `skyBlend` give the environment light from a Poly Haven HDRI. An interior does not want a photo sky,
+// and a machine without the assets cannot use one at all — but WITHOUT scene.environment a MeshStandardMaterial
+// only gets the hemisphere fill, and the whole set comes out dim and muddy.
+// This renders the kit's own PAINTED sky (a shader, no files) into a PMREM and uses that as the environment light.
+//   const sky = paintedSky(scene, PAL, L.sunDir, { halo: 0.5 });
+//   environmentFromSky(scene, gl, sky, { intensity: 0.9 });   // once, after the sky exists
+/** builds scene.environment from a sky mesh already in the scene; returns the generated texture */
+export const environmentFromSky = (
+  scene: THREE.Scene,
+  gl: THREE.WebGLRenderer,
+  sky: THREE.Mesh,
+  o: { intensity?: number; background?: boolean } = {},
+) => {
+  // render the sky on its own, so nothing else in the set bleeds into the environment
+  const tmp = new THREE.Scene();
+  const clone = new THREE.Mesh(sky.geometry, sky.material as THREE.Material);
+  clone.frustumCulled = false;
+  tmp.add(clone);
+  const pm = new THREE.PMREMGenerator(gl);
+  pm.compileEquirectangularShader();
+  const env = pm.fromScene(tmp, 0, 1, 2000).texture;
+  pm.dispose();
+  tmp.remove(clone);
+  scene.environment = env;
+  scene.environmentIntensity = o.intensity ?? 1;
+  if (o.background) scene.background = env;
+  return env;
+};

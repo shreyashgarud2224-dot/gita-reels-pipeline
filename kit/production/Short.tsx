@@ -31,6 +31,8 @@ export interface SiteEnv {
     shadowLength: number;
     color: string;
     ambient: string;
+    /** optional: its own light for the face plate (see SiteLight.plate in kit/character/paint) */
+    plate?: { color?: string; ambient?: string };
   };
 }
 
