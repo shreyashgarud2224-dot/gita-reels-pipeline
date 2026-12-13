@@ -7,7 +7,7 @@
 
 import { sequence, type Sequence } from "../kit/production/sequence";
 import type { ShotDef } from "../kit/production/shots";
-import type { Line, Word } from "../kit/production/words";
+import { lineAt, type Line, type Word } from "../kit/production/words";
 
 export interface SequenceLimits {
   /** the reference grammar: at most 10-12 cuts in a 60 s short */
@@ -116,6 +116,17 @@ export const checkSequence = (inp: SequenceInput): boolean => {
     say(overlap === 0, `NO OVERLAP: ${overlap} line(s) start before the line before them ends`);
     say(outside === 0, `INSIDE: ${outside} line(s) run past the end of the short`);
     say(longest <= 34, `WIDTH: longest line ${longest} chars ("${longestText}") (≤ 34)`);
+    // SYNC: every word must be on screen while it is said. Measured by asking the SAME lineAt the Captions
+    // component draws with, so this is what the viewer sees: for each word, how many frames after it starts does
+    // its own line appear? A draft voice spaced evenly hid a real bug here — a line's hang covered the first
+    // frames of the next line whenever the words ran together, which real speech does all the time.
+    let late = 0, worst = 0, worstWord = "";
+    for (const l of ls) for (const wd of l.words) {
+      let lag = 0;
+      while (lag <= wd.f1 - wd.f0 && lineAt(ls, wd.f0 + lag) !== l) lag++;
+      if (lag > 1) { late++; if (lag > worst) { worst = lag; worstWord = wd.t; } }
+    }
+    say(late === 0, `SYNC: ${late} word(s) appear more than 1 frame after they are said` + (late ? ` (worst ${worst} f, "${worstWord}")` : ""));
     say(true, `LINES: ${ls.length} caption lines`);
   }
 

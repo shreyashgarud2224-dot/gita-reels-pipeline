@@ -105,8 +105,14 @@ export const linesFrom = (words: Word[], o: LineOpts): Line[] => {
 };
 
 /** the line on screen at frame F (with a lead-in and a hang-over), or null */
-export const lineAt = (lines: Line[], F: number, lead = 2, hang = 6): Line | null =>
-  lines.find((l) => F >= l.f0 - lead && F < l.f1 + hang) ?? null;
+export const lineAt = (lines: Line[], F: number, lead = 2, hang = 6): Line | null => {
+  // A line being spoken always wins over the previous line's hang. With one `find` over [f0 - lead, f1 + hang) the
+  // earlier line won while both matched, so whenever words ran together (real speech, not an evenly spaced draft)
+  // the old line sat over the first ~5 frames of the new one. checkers/sequence_check.ts SYNC measures this.
+  const live = lines.find((l) => F >= l.f0 - lead && F < l.f1);
+  if (live) return live;
+  return lines.find((l) => F >= l.f1 && F < l.f1 + hang) ?? null;
+};
 
 /** sentences as frame spans — useful to give each sentence its own shot */
 export const sentencesFrom = (words: Word[]): Line[] => {

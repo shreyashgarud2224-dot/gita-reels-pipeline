@@ -100,6 +100,40 @@ and `tear_scan.py` catches it. `flaw_scan.py` does not: a torn frame is not blac
 npm run tear:testbed      # TEAR RESULT: PASS
 ```
 
+## 9 · Voice — `audio/tts_voice.py`, `audio/take_check.py`
+
+Two ways to get a narration, and both end in the same pair: `shorts/<n>/voice/voice.wav` + `words.json`.
+
+**Synthetic (Piper, open source, offline).** `audio/tts_voice.py` speaks the script one line at a time and takes
+the word timings **from the synthesiser itself**: Piper reports how many audio samples every phoneme took, so each
+word's start and end are known to the sample. No aligner model, no network. Checked against the audio's own
+energy: sentence onsets land within about a frame (±40 ms), and the audio inside the word spans is five times
+louder than outside them. Output is 48 kHz, one fixed gain to −18 LUFS, true peak under −1 dBTP.
+
+```
+npm run fetch-voice -- en-us-ryan-high     # 120 MB, from the Piper GitHub release (huggingface.co is blocked here)
+pip install piper-tts onnx scipy           # onnx: lets Piper report its alignments
+npm run voice:testbed                      # writes voice.wav AND words.json, together
+npm run check:testbed                      # the edit has re-timed itself to the real delivery
+npm run render:testbed && npm run mix:testbed   # → out/testbed_sound.mp4
+```
+
+**A take is a pair.** Piper's durations are random by default — one line measured 75 776, 77 312 and
+79 104 samples on three runs — so a second run is a different take. `words.json` records the SHA-1 of its WAV and
+`audio/take_check.py` (first step of `mix:<short>`) refuses to lay a voice over a picture timed from another take.
+`--steady` switches the duration noise off: identical timings every run, flatter delivery.
+
+**Licence — read before publishing.** A Piper voice is only as free as its training recordings. The stock
+`en-us-ryan-high` is trained on CC BY-NC-SA 4.0 data (**non-commercial**); `lessac` is a research licence.
+Both are fine for testing the pipeline and not cleared for a page that earns money. For publishing: a recorded
+narrator through `voice_prep.py`, or a paid TTS whose terms grant commercial use.
+
+**Recorded.** `audio/voice_prep.py` (upstream) levels and tightens a real take, then gets word timings from
+faster-whisper — which downloads its model from huggingface.co, so that step runs on your own machine.
+
+**Mix.** `audio/sound.py` (upstream) lays the voice, the effects and an optional music bed to −14 LUFS. Until a
+sound-effect library exists, `shorts/testbed/audio/voice_only.json` is an empty cue list: voice only.
+
 ## The full loop for one short
 
 ```
@@ -109,5 +143,6 @@ npm run studio:testbed       # scrub it
 npm run cues:testbed         # the spot sheet for the mix
 npm run render:testbed       # 540x960 test
 npm run tear:testbed         # no torn frames
-# then: record the voice → voice_prep.py overwrites words.json → everything re-times itself → final render
+# then the real voice — npm run voice:<n> (synthetic) or voice_prep.py (recorded) — overwrites words.json,
+# everything re-times itself, final render, then npm run mix:<n> checks the take and lays the sound on
 ```

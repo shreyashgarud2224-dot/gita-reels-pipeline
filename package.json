@@ -20,7 +20,10 @@
     "render:testbed": "remotion render shorts/testbed/index.ts Testbed out/testbed.mp4 --scale=0.5 --gl=angle --concurrency=1 --timeout=120000",
     "draft-words": "python3 audio/draft_words.py",
     "tear:testbed": "python3 checkers/tear_scan.py out/testbed.mp4 out/tear --step 1",
-    "cues:testbed": "esbuild shorts/testbed/cues.ts --bundle --platform=node --format=esm --outfile=out/cues_testbed.mjs --log-level=error && node out/cues_testbed.mjs"
+    "cues:testbed": "esbuild shorts/testbed/cues.ts --bundle --platform=node --format=esm --outfile=out/cues_testbed.mjs --log-level=error && node out/cues_testbed.mjs",
+    "fetch-voice": "bash scripts/fetch_voice.sh",
+    "voice:testbed": "python3 audio/tts_voice.py --model voices/en-us-ryan-high/en-us-ryan-high.onnx --script shorts/testbed/script.txt --wav shorts/testbed/voice/voice.wav --words shorts/testbed/voice/words.json",
+    "mix:testbed": "python3 audio/take_check.py shorts/testbed/voice/voice.wav shorts/testbed/voice/words.json && python3 audio/sound.py --voice shorts/testbed/voice/voice.wav --cues shorts/testbed/audio/voice_only.json --out out/testbed_mix.wav && ffmpeg -y -v error -i out/testbed.mp4 -i out/testbed_mix.wav -filter_complex \"[1:a]apad[a]\" -map 0:v -map \"[a]\" -c:v copy -c:a aac -b:a 192k -shortest out/testbed_sound.mp4 && echo wrote out/testbed_sound.mp4"
   },
   "dependencies": {
     "@react-three/fiber": "8.17.10",

@@ -4,3 +4,8 @@ public/tex/
 public/sky/
 __pycache__/
 *.pyc
+
+# Piper voices (60-120 MB each): fetched by scripts/fetch_voice.sh, never committed
+voices/
+# generated narration: rebuilt from the script by `npm run voice:<short>`
+shorts/*/voice/*.wav
