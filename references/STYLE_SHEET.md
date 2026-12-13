@@ -215,3 +215,56 @@ usually has a second (a lamp, a fire, the moon).
 
 Verified on this pass: `npm run typecheck` clean, `npm run check:testbed` PASS (24 measurements),
 620-frame render completes, `npm run tear:testbed` PASS (0 torn frames).
+
+---
+
+## Third pass — set detail, 2026-12-13
+
+The one number the colour work could not move was **overall saturation**: 0.271 against a reference of 0.38.
+It does not come from tinting. The references fill a frame with many small, varied, saturated objects against
+calm walls — a tent interior in r01 has a patterned rug, a wall hanging, a brazier, bottles, a screen, a
+standing figure and a weapon rack, all in one shot. A correct but bare room cannot measure the same.
+
+### What was built
+
+`kit/sets/props.ts` — a reusable clutter layer, the thing the kit was missing. Everything draws into a
+`Builder` (a hundred props still cost one mesh per material) and everything is a pure function of a **seed**,
+never `Math.random`, so a set builds identically on every render and in the studio.
+
+`propKit(B, mats)` gives: `pot`, `bowl`, `basket`, `sack`, `crate`, `bookStack`, `bookRow`, `scroll`,
+`plant`, `cushion`, `hanging`, `wallArt`, `stand`, `shelf` (fills a run end to end with mixed clutter) and
+`scatter` (n things between two floor corners, never closer than a gap). It is set-agnostic: the kitchen,
+village street and battlefield will draw on the same calls.
+
+`lampPlate()` — an unlit sprite for a lamp, a fire, a glowing window.
+
+### Two things learned building it
+
+- **The references almost always have a SECOND bright thing besides the sky** — a lamp, a fire, the moon —
+  and that is what holds their luma p98 at 0.80. A room lit only by its window tops out at 0.71 however the
+  palette is tuned. The desk lamp alone moved ours from 0.711 to 0.792.
+- **A flat rectangle reads as a slab, not an object.** The first plant used a box for each leaf and came out
+  as a green panel stuck to the wall. Flattened balls read as leaves. Same for the rug: three nested
+  rectangles of flat colour read as a hole in the floor, not as a rug, until the brightest one came out.
+
+### Where the numbers landed
+
+| | reference target | bare room | with props |
+|---|---|---|---|
+| luma mean | 0.21 | 0.184 | **0.193** |
+| luma std | 0.18 | 0.189 | 0.209 |
+| luma p2 | 0.012 | 0.008 | 0.008 |
+| luma p98 | 0.80 | 0.708 | **0.792** |
+| sat mean | 0.38 | 0.271 | **0.369** |
+| sat p90 | 0.571 | 0.533 | 0.619 |
+
+Four of six on target. `luma_std` and `sat_p90` sit a little high, which is the same thing said twice: the
+room now has more contrast and a few more strongly coloured objects than the references do. Props were
+capped at 0.58 saturation to get `sat_p90` down from 0.662; the walls carry the mid-range instead, since
+they are what fills the frame.
+
+Verified: `npm run typecheck` clean, `npm run check:testbed` PASS, 620-frame render completes,
+`npm run tear:testbed` PASS.
+
+**Still thinner than the references.** Their worlds have crowds, vehicles, buildings and depth behind the
+action; ours has one room's worth of objects. Closing that fully is a per-set job, not another pass here.
