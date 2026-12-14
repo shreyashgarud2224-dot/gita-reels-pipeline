@@ -125,7 +125,7 @@ npm run render:testbed && npm run mix:testbed   # → out/testbed_sound.mp4
 
 **Licence — read `references/VOICES.md` before publishing.** All 31 English Piper voices checked: what decides it
 is the licence of the voice's recordings AND the voice it was fine-tuned from. Six are clear in any copy
-(norman, john, kristin, cori-high, ljspeech-high; libritts-high with credit) and the testbed uses `norman`.
+(norman, john, kristin, cori-high, ljspeech-high; libritts-high with credit); `voice:testbed` uses `norman`.
 Eight more, including `arctic` speaker `ksp` (Indian English), are clear only in the November 2026 retrain on
 huggingface.co. `ryan` and `lessac`, used in the first voice test, are not cleared for commercial use.
 
