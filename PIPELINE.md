@@ -191,6 +191,8 @@ exports its marks (`OFFICE`, `KURU`: where people sit or stand, where the furnit
 |---|---|---|
 | `office` | room with a painted city skyline in both windows, desk buried in paper, two monitors, phone, mugs, cabinets with box files, printer, whiteboard, a clock at five to twelve, plants, a waste bin overflowing | the windows, the lit screens |
 | `field` | open plain in low golden light; a chariot with canopy and standard, four white horses; an army across the horizon (spears, shields, elephants, chariots, standards) fading into dust; a second army behind the camera for the reverse | the sky, the sun (in the reverse) |
+| `home` | Indian kitchen along the back wall (granite, tiles, stove, pressure cooker, plate rack, fridge, filter), dining table, ceiling fan, shrine shelf, calendar (`kit/sets/home.ts`, `HOME`) | the window, the shrine lamp |
+| `grove` | a calm open place away from the war: soft morning light, a grassy floor, distant trees fading into a cool haze, low hills (`kit/sets/grove.ts`, `GROVE`). Built 2026-12-14 as the renunciates' set, so Narada and Hanuman are shown set apart from the battlefield, not standing in it | the sky |
 
 The clutter is reusable on its own: `props_modern.ts` (`officeKit`, `screenPlate`, `ceilingPanel`) and
 `props_epic.ts` (`epicKit`: chariot, horse, elephant, soldier, banner, army, litter), seeded like `props.ts`.
@@ -277,6 +279,30 @@ word lands. Re-narrating the script re-times the whole edit.
 the office tone and the battlefield wind swap on the cut: `{ f, ambience: "battlefield" }` in `cues.ts`. A bare name
 like that is looked up in `--ambience-lib`, which defaults to `<--sfx-lib>/ambience` — not in `--music-lib`, where it
 used to look, which made every room change stop the mix with `file not found: sounds/music/office.wav`.
+
+## 13 · Idea 5, revision in progress — "make it alive" (Shreyash, 2026-12-14)
+
+Shreyash watched the first idea 5 cut and asked for two things: **more transitions**, and the picture to **narrate
+the script visually** line by line, instead of moving the camera around just the office and the battlefield. The
+first cut (section 12) is a sound base — the beats, the voice clock, the checks all hold — but it is talking-head
+coverage of two rooms, and it names Narada and Hanuman without showing them.
+
+The rework, not yet cut together (do it in `shorts/idea5/layout.ts` + `acting.ts`, then `check:idea5` → render):
+
+1. **More worlds, not two.** `home` (the family man) and `grove` (the two sages) are now available sets, on top of
+   `office` and `field`. The "stressed family man" and "a man with a family" lines can play in `home`; Narada and
+   Hanuman get `grove`.
+2. **Show Narada and Hanuman** on "Not Narada…"/"Not Hanuman…" (currently shots `not-them` / `not-them-2`, which
+   stay on Arjuna/Krishna). Poses + staging are drafted in `shorts/sets/newcast.ts` (`narada()`, `hanuman()`,
+   `SPEC_GROVE`); the designs await Shreyash's sign-off on `pipeline-tests/characters-newcast/narada-hanuman-v1.png`.
+3. **More cut variety and pace.** The kit's transitions are `cut` / `glide` / `dip` (fade through a colour; the only
+   one that works between two different sets on one canvas). Vary them: a short bright dip reads as a flash cut; keep
+   the glide for the unbroken answer; cut harder inside a set. Push toward ~22 cuts a minute (reference is 9–25).
+   A montage of quick cuts on "a man with a family, a kingdom and a war" (home / field / army) is the strongest beat.
+4. **Richer blocking** per line — the worker drowning in paper, Arjuna's grief close, Krishna's gesture of choosing —
+   not just a push-in on a static pose.
+
+Nothing here changes the voice take or `words.json`; the edit re-times itself off the same beats.
 
 ## The full loop for one short
 

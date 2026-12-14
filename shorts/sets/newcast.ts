@@ -7,6 +7,7 @@ import { local, type Face, type Pose3, type V3 } from "../../kit/character/skele
 import { blinkAt } from "../../kit/character/motion";
 import { stance } from "../../kit/production/stance";
 import { KURU, mountKurukshetra } from "../../kit/sets/kurukshetra";
+import { mountGrove } from "../../kit/sets/grove";
 import { ARJUNA, HANUMAN, HANUMAN_FACES, KRISHNA, NARADA, NARADA_FACES } from "../../cast/gita";
 import { FPS, HEIGHT, WIDTH } from "./layout";
 
@@ -115,4 +116,22 @@ export const SPEC_LINEUP: ShortSpec = {
   ],
   lines: [],
   background: "#e9dcc4",
+};
+
+
+// ---- Narada and Hanuman in the grove (their own calm set), for review of staging + lighting ----
+export const GROVE_FRAMES = 80;
+export const SPEC_GROVE: ShortSpec = {
+  width: WIDTH, height: HEIGHT, fps: FPS,
+  shots: [
+    { ...S("narada-grove", 0, 40, full([-5, 11], 1, 32), "Narada in the grove"), set: "grove" },
+    { ...S("hanuman-grove", 40, 80, full([-5, 11], -1, 32), "Hanuman in the grove"), set: "grove" },
+  ],
+  sets: { grove: mountGrove },
+  cast: [
+    { id: "narada", style: NARADA.style, pose: (F) => narada(NARADA.face, F), shots: ["narada-grove"] },
+    { id: "hanuman", style: HANUMAN.style, pose: (F) => hanuman(HANUMAN.face, F), shots: ["hanuman-grove"] },
+  ],
+  lines: [],
+  background: "#dfe6cf",
 };
