@@ -20,6 +20,7 @@ import type { Pose3 } from "../character/skeleton";
 import { Captions, type CaptionStyle } from "./Captions";
 import type { Line } from "./words";
 import { sequence, type FrameState, type Sequence } from "./sequence";
+import { FxCover, fxPicture } from "./Transitions";
 import type { ShotDef } from "./shots";
 
 /** what a set hands to the characters every frame (the pirate example's `e.character`) */
@@ -79,6 +80,9 @@ export interface ShortSpec {
   shadowCeiling?: number;
   background?: string;
   vignette?: boolean;
+  /** graphics drawn ON the picture, in screen space (1080 x 1920 px): labels, stickers, a diagram. They move, blur
+   *  and get covered with the picture by a whip, zoom, wipe or iris; the captions stay on top of everything. */
+  overlay?: (F: number, st: FrameState) => React.ReactNode;
 }
 
 const Inner: React.FC<{ spec: ShortSpec; seq: Sequence; skeleton: boolean }> = ({ spec, seq, skeleton }) => {
@@ -188,25 +192,31 @@ export const Short: React.FC<ShortProps> = ({ spec, skeleton, captions = true })
   const F = useCurrentFrame();
   const st = seq.at(F);
   return (
-    <AbsoluteFill style={{ backgroundColor: spec.background ?? "#cfe3f2" }}>
-      <ThreeCanvas
-        width={spec.width}
-        height={spec.height}
-        shadows
-        gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }}
-        camera={{ fov: 50, near: 0.05, far: 2500 }}
-      >
-        <Inner spec={spec} seq={seq} skeleton={skeleton ?? skeletonDebugDefault()} />
-      </ThreeCanvas>
-      {(spec.vignette ?? true) && (
-        <AbsoluteFill
-          style={{
-            background: "radial-gradient(ellipse 80% 70% at 50% 48%, rgba(0,0,0,0) 62%, rgba(40,20,10,0.28) 100%)",
-            pointerEvents: "none",
-          }}
-        />
-      )}
+    <AbsoluteFill style={{ backgroundColor: spec.background ?? "#cfe3f2", overflow: "hidden" }}>
+      {/* the picture: the set, the vignette and anything drawn on it, moved together by a whip or a zoom */}
+      <AbsoluteFill style={{ ...fxPicture(st.fx, spec.width), transformOrigin: "50% 46%" }}>
+        <ThreeCanvas
+          width={spec.width}
+          height={spec.height}
+          shadows
+          gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }}
+          camera={{ fov: 50, near: 0.05, far: 2500 }}
+        >
+          <Inner spec={spec} seq={seq} skeleton={skeleton ?? skeletonDebugDefault()} />
+        </ThreeCanvas>
+        {(spec.vignette ?? true) && (
+          <AbsoluteFill
+            style={{
+              background: "radial-gradient(ellipse 80% 70% at 50% 48%, rgba(0,0,0,0) 62%, rgba(40,20,10,0.28) 100%)",
+              pointerEvents: "none",
+            }}
+          />
+        )}
+        {spec.overlay && <AbsoluteFill style={{ pointerEvents: "none" }}>{spec.overlay(F, st)}</AbsoluteFill>}
+      </AbsoluteFill>
+      <FxCover fx={st.fx} width={spec.width} height={spec.height} />
       {captions && <Captions lines={spec.lines} style={spec.captionStyle} />}
+      {/* a dip still covers the captions too, as it always has */}
       {st.dip > 0.001 && (
         <AbsoluteFill style={{ backgroundColor: st.dipColor, opacity: st.dip, pointerEvents: "none" }} />
       )}

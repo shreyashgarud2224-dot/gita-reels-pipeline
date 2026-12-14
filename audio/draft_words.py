@@ -10,6 +10,11 @@ afterwards (the shot list is written in terms of `say("word")`, so it re-times i
 
 Word length is weighted by syllables, and a pause is added after , ; : . ! ? so the draft lands close to a real read.
 The output is marked `"draft": true`. `voice_prep.py` overwrites it with the real timings; nothing else changes.
+
+A line may name its speaker (`NARRATOR: text`, `SEEKER: text`), as `voice_import.py` reads them: the name is not
+spoken, never becomes a word, and each line's role, text and times go under "lines" exactly as voice_import.py
+writes them, so a short that cuts on `L[i]` can be blocked out before the take exists. `--gap` is the pause between
+two lines (narrate.py pads each line with silence; idea 5 measured about 0.6 s).
 """
 import argparse
 import json
@@ -43,11 +48,23 @@ def main() -> int:
     p.add_argument("--comma", type=float, default=0.12, help="extra pause after , ; : (seconds)")
     p.add_argument("--stop", type=float, default=0.30, help="extra pause after . ! ? (seconds)")
     p.add_argument("--lead", type=float, default=0.10, help="silence before the first word (seconds)")
+    p.add_argument("--gap", type=float, default=0.0, help="extra pause between two script lines (seconds)")
     a = p.parse_args()
 
+    script = []   # [(role, text)]
     with open(a.script, encoding="utf-8") as f:
-        text = "\n".join(l for l in f.read().splitlines() if not l.lstrip().startswith("#"))
-    tokens = [w for w in re.split(r"\s+", text.strip()) if w]
+        for ln in f.read().splitlines():
+            ln = ln.strip()
+            if not ln or ln.startswith("#"):
+                continue
+            m = re.match(r"^([A-Za-z][A-Za-z0-9 _-]{0,20}):\s*(.+)$", ln)
+            script.append((m.group(1).strip().upper(), m.group(2).strip()) if m else (None, ln))
+    tokens, line_of = [], []
+    for i, (_, text) in enumerate(script):
+        for w in re.split(r"\s+", text):
+            if w:
+                tokens.append(w)
+                line_of.append(i)
     if not tokens:
         print("draft_words: the script is empty", file=sys.stderr)
         return 1
@@ -58,7 +75,9 @@ def main() -> int:
     base = 1.0 / a.wps
     t = a.lead
     words = []
-    for w, s in zip(tokens, syl):
+    for k, (w, s) in enumerate(zip(tokens, syl)):
+        if k and line_of[k] != line_of[k - 1]:
+            t += a.gap
         dur = base * (s / mean)
         words.append({"word": w, "start": round(t, 3), "end": round(t + dur, 3)})
         t += dur
@@ -69,7 +88,12 @@ def main() -> int:
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
-        json.dump({"draft": True, "wps": a.wps, "duration": round(t, 3), "words": words}, f, indent=1)
+        lines = []
+        for i, (role, text) in enumerate(script):
+            ws = [words[k] for k in range(len(words)) if line_of[k] == i]
+            if ws:
+                lines.append({"role": role, "text": text, "start": ws[0]["start"], "end": ws[-1]["end"], "matched": 0, "words": len(ws)})
+        json.dump({"draft": True, "wps": a.wps, "duration": round(t, 3), "lines": lines, "words": words}, f, indent=1)
     print(f"{a.out}: {len(words)} words, {t:.2f} s at {a.wps} words/s  (DRAFT timings, replace with voice_prep.py)")
     return 0
 

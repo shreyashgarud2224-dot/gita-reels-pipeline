@@ -1,0 +1,502 @@
+[
+ {
+  "f": 0,
+  "music": "tanpura",
+  "note": "the hook: manifesting"
+ },
+ {
+  "f": 0,
+  "ambience": "home_kitchen",
+  "note": "home"
+ },
+ {
+  "f": 37,
+  "sfx": "pop",
+  "db": -12,
+  "seed": 0,
+  "note": "BIG HOUSE sticker"
+ },
+ {
+  "f": 55,
+  "sfx": "pop",
+  "db": -12,
+  "seed": 1,
+  "note": "FAST CAR sticker"
+ },
+ {
+  "f": 72,
+  "sfx": "pop",
+  "db": -12,
+  "seed": 2,
+  "note": "DREAM JOB sticker"
+ },
+ {
+  "f": 87,
+  "sfx": "whoosh fast",
+  "db": -13,
+  "seed": 0,
+  "note": "zoom into manifest"
+ },
+ {
+  "f": 93,
+  "sfx": "shimmer",
+  "db": -16,
+  "note": "I am manifesting!"
+ },
+ {
+  "f": 126,
+  "sfx": "whoosh fast",
+  "db": -13,
+  "seed": 1,
+  "note": "whip into six-months"
+ },
+ {
+  "f": 134,
+  "music": "tension",
+  "note": "six months later"
+ },
+ {
+  "f": 134,
+  "sfx": "clock ticking loop",
+  "db": -22,
+  "max": 2,
+  "note": "time passing"
+ },
+ {
+  "f": 173,
+  "sfx": "notification",
+  "db": -16,
+  "note": "the phone opens"
+ },
+ {
+  "f": 205,
+  "sfx": "click",
+  "db": -17,
+  "note": "message sent"
+ },
+ {
+  "f": 223,
+  "sfx": "pop",
+  "db": -19,
+  "seed": 3,
+  "note": "Seen"
+ },
+ {
+  "f": 259,
+  "sfx": "whoosh soft",
+  "db": -14,
+  "seed": 2,
+  "note": "wipe into visualized"
+ },
+ {
+  "f": 261,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 265,
+  "ambience": "office",
+  "note": "office"
+ },
+ {
+  "f": 275,
+  "sfx": "page turn",
+  "db": -19,
+  "note": "his desk"
+ },
+ {
+  "f": 310,
+  "ambience": "night_crickets",
+  "note": "grove"
+ },
+ {
+  "f": 369,
+  "sfx": "riser",
+  "db": -16,
+  "seed": 3,
+  "note": "iris into map-half"
+ },
+ {
+  "f": 371,
+  "sfx": "thud",
+  "db": -20,
+  "note": "...nothing"
+ },
+ {
+  "f": 379,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 389,
+  "sfx": "boom",
+  "db": -14,
+  "note": "the map appears"
+ },
+ {
+  "f": 476,
+  "sfx": "shimmer",
+  "db": -15,
+  "seed": 1,
+  "note": "the full map"
+ },
+ {
+  "f": 496,
+  "sfx": "whoosh fast",
+  "db": -13,
+  "seed": 4,
+  "note": "zoom into level-one"
+ },
+ {
+  "f": 504,
+  "sfx": "pop",
+  "db": -16,
+  "seed": 4,
+  "note": "LEVEL 1"
+ },
+ {
+  "f": 520,
+  "sfx": "pop",
+  "db": -20,
+  "seed": 5,
+  "note": "wishes floating up"
+ },
+ {
+  "f": 633,
+  "sfx": "whoosh fast",
+  "db": -13,
+  "seed": 5,
+  "note": "whip into my-car"
+ },
+ {
+  "f": 637,
+  "ambience": "home_kitchen",
+  "note": "home"
+ },
+ {
+  "f": 645,
+  "sfx": "click",
+  "db": -16,
+  "seed": 1,
+  "note": "empty parking"
+ },
+ {
+  "f": 687,
+  "sfx": "whoosh soft",
+  "db": -14,
+  "seed": 6,
+  "note": "wipe into level-two"
+ },
+ {
+  "f": 689,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 693,
+  "ambience": "night_crickets",
+  "note": "grove"
+ },
+ {
+  "f": 699,
+  "sfx": "pop",
+  "db": -16,
+  "seed": 6,
+  "note": "LEVEL 2"
+ },
+ {
+  "f": 752,
+  "sfx": "clock ticking loop",
+  "db": -18,
+  "seed": 1,
+  "max": 1.9666666666666666,
+  "note": "the gears of karma"
+ },
+ {
+  "f": 809,
+  "ambience": "home_kitchen",
+  "note": "home"
+ },
+ {
+  "f": 815,
+  "sfx": "riser",
+  "db": -20,
+  "seed": 1,
+  "note": "the want meter climbs"
+ },
+ {
+  "f": 871,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 875,
+  "ambience": "office",
+  "note": "office"
+ },
+ {
+  "f": 895,
+  "sfx": "keyboard",
+  "db": -22,
+  "max": 1.6,
+  "note": "working for it"
+ },
+ {
+  "f": 989,
+  "ambience": "home_kitchen",
+  "note": "home"
+ },
+ {
+  "f": 1016,
+  "sfx": "whoosh soft",
+  "db": -14,
+  "seed": 7,
+  "note": "wipe into friend"
+ },
+ {
+  "f": 1018,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 1022,
+  "ambience": "office",
+  "note": "office"
+ },
+ {
+  "f": 1028,
+  "sfx": "pop",
+  "db": -15,
+  "seed": 7,
+  "note": "good things raining on him"
+ },
+ {
+  "f": 1038,
+  "sfx": "pop",
+  "db": -15,
+  "seed": 8
+ },
+ {
+  "f": 1048,
+  "sfx": "pop",
+  "db": -15,
+  "seed": 9
+ },
+ {
+  "f": 1068,
+  "sfx": "whoosh fast",
+  "db": -13,
+  "seed": 8,
+  "note": "zoom into karma-stamp"
+ },
+ {
+  "f": 1072,
+  "ambience": "night_crickets",
+  "note": "grove"
+ },
+ {
+  "f": 1076,
+  "sfx": "table slam",
+  "db": -11,
+  "note": "the KARMA stamp"
+ },
+ {
+  "f": 1130,
+  "sfx": "whoosh fast",
+  "db": -13,
+  "seed": 9,
+  "note": "whip into unfair"
+ },
+ {
+  "f": 1134,
+  "ambience": "home_kitchen",
+  "note": "home"
+ },
+ {
+  "f": 1150,
+  "sfx": "thud",
+  "db": -15,
+  "seed": 1,
+  "note": "head on the table: so unfair"
+ },
+ {
+  "f": 1165,
+  "sfx": "riser",
+  "db": -16,
+  "seed": 10,
+  "note": "iris into level-love"
+ },
+ {
+  "f": 1175,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 1179,
+  "ambience": "night_crickets",
+  "note": "grove"
+ },
+ {
+  "f": 1187,
+  "sfx": "temple bell",
+  "db": -15,
+  "note": "level three lights up"
+ },
+ {
+  "f": 1242,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 1246,
+  "music": "calm",
+  "note": "the Law of Love"
+ },
+ {
+  "f": 1246,
+  "ambience": "battlefield",
+  "note": "field"
+ },
+ {
+  "f": 1252,
+  "sfx": "shimmer",
+  "db": -18,
+  "seed": 2,
+  "note": "Krishna"
+ },
+ {
+  "f": 1275,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 1279,
+  "ambience": "night_crickets",
+  "note": "grove"
+ },
+ {
+  "f": 1320,
+  "sfx": "shimmer",
+  "db": -15,
+  "seed": 3,
+  "note": "He can override even your karma"
+ },
+ {
+  "f": 1373,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 1377,
+  "ambience": "battlefield",
+  "note": "field"
+ },
+ {
+  "f": 1387,
+  "sfx": "cloth",
+  "db": -21,
+  "note": "Krishna's hand opens"
+ },
+ {
+  "f": 1461,
+  "sfx": "temple bell",
+  "db": -21,
+  "seed": 1,
+  "note": "Arjuna's face lifts"
+ },
+ {
+  "f": 1497,
+  "music": "rise",
+  "note": "the full map"
+ },
+ {
+  "f": 1508,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 1512,
+  "ambience": "home_kitchen",
+  "note": "home"
+ },
+ {
+  "f": 1518,
+  "sfx": "pop",
+  "db": -18,
+  "seed": 10,
+  "note": "the crossed-out megaphone"
+ },
+ {
+  "f": 1568,
+  "ambience": "office",
+  "note": "office"
+ },
+ {
+  "f": 1572,
+  "sfx": "pop",
+  "db": -19,
+  "seed": 11,
+  "note": "ACT"
+ },
+ {
+  "f": 1599,
+  "ambience": "home_kitchen",
+  "note": "home"
+ },
+ {
+  "f": 1603,
+  "sfx": "temple bell",
+  "db": -18,
+  "seed": 2,
+  "note": "the lamp at the shrine"
+ },
+ {
+  "f": 1637,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 1641,
+  "ambience": "night_crickets",
+  "note": "grove"
+ },
+ {
+  "f": 1647,
+  "sfx": "shimmer",
+  "db": -17,
+  "seed": 4,
+  "note": "let Love decide"
+ },
+ {
+  "f": 1687,
+  "sfx": "whoosh fast",
+  "db": -13,
+  "seed": 11,
+  "note": "zoom into full-map"
+ },
+ {
+  "f": 1701,
+  "sfx": "pop",
+  "db": -15,
+  "seed": 12,
+  "note": "THE SECRET sticker"
+ },
+ {
+  "f": 1801,
+  "sfx": "boom",
+  "db": -15,
+  "seed": 1,
+  "note": "LEVEL 1 OF 3"
+ }
+]

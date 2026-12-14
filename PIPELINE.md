@@ -313,6 +313,41 @@ browser for Remotion and no `voice.wav`, so render + mix happen on the Mac):**
 Krishna gesture is set by numbers only, so check his hand and rein in frames around f960-1070; no new kit transitions
 (whip, zoom, wipe, iris) — the kit still has cut / glide / dip only; no Himalaya or palace sets.
 
+## 14 · New transitions and idea 1 — "The Law of Attraction is a half-truth" (Shreyash, 2026-12-14)
+
+Shreyash asked for **more transitions and more visual storytelling** than idea 5 had, on content idea 1 from the
+Episode 5 notes (Law of Attraction < Law of Karma < Law of Love). Branch `idea1-law-of-attraction`.
+
+**Four new transitions in the kit** (`kit/production/shots.ts`, `sequence.ts`, `Transitions.tsx`, drawn by
+`Short.tsx`). One canvas renders one shot, so each is 2D compositing over a hard change of shot, centred on the cut:
+
+| `enter`                                 | what it is                                             | counts as |
+|-----------------------------------------|--------------------------------------------------------|-----------|
+| `{ t: "whip", frames, dir }`            | the picture slides and blurs sideways, with streaks    | a cut     |
+| `{ t: "zoom", frames }`                 | punch in with blur and a warm flash                    | a cut     |
+| `{ t: "wipe", frames, color, dir }`     | a colour band sweeps across (up/down/left/right)       | a dip     |
+| `{ t: "iris", frames, color, at }`      | a circle closes on a point and opens on the next shot  | a dip     |
+
+`FrameState.fx` carries the one in progress (`p` runs -1 → 0 → 1 across the cut). Idea 5 uses none of them and
+renders as before (`check:idea5` still PASS).
+
+**`ShortSpec.overlay(F, st)`**: a screen-space layer (1080 x 1920) drawn inside the picture, under the captions, so
+whips and zooms carry it with the frame. Keep it above y ≈ 1260 (the caption band is just under that).
+
+**`draft_words.py`** now reads `NAME:` speaker tags the same way `voice_import.py` does (the name is not a word) and
+writes the `lines` array too, plus `--gap` for an extra pause between lines.
+
+**`shorts/idea1/`** — 17 lines, about a minute, NARRATOR (rms voice) and SEEKER (Chatterbox built-in voice).
+29 shots, 28 jumps in about 62 s. Every transition has a job: zoom on a big word, whip for a comic jump in time or
+temper, wipe UP when the map climbs a level and ACROSS for a comparison, iris into the map (gold for Love), dips for
+the serious beats. `Graphics.tsx` tells the story on top: vision-board stickers, "6 MONTHS LATER" and cobwebs, the
+phone left on "Seen", the three-level pyramid in the grove's sky, the gears of past actions, the want meter, the
+order stuck at 99 %, things raining on the friend, the KARMA stamp over MANIFESTING, a rain cloud, the golden hand
+turning the gear, ACT / OFFER / LET LOVE DECIDE, and the full map with THE SECRET on level one.
+**Draft:** the college friend (`FRIEND` in `cast.ts`) is a new design awaiting sign-off.
+**Checked here:** typecheck, `check:idea1` PASS, `cues:idea1` (no silent stretch). **Not checked here:** the render,
+the tear scan and the mix (the cloud has no Remotion browser and no voice), and the real voice timing.
+
 ## The full loop for one short
 
 ```

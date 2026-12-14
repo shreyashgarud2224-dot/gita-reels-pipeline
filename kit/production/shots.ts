@@ -27,7 +27,28 @@ export type Transition =
   /** the camera travels from the end of the shot before into this one: no cut at all. Same set only. */
   | { t: "glide"; frames: number }
   /** fade through a colour: the only transition that works between two different sets on one canvas */
-  | { t: "dip"; frames: number; color?: string };
+  | { t: "dip"; frames: number; color?: string }
+  // ---- the four below are drawn over the picture by <Short>; each is centred on the cut, like a dip ----
+  /** whip pan: the picture flies sideways in a motion-blur smear, cuts inside the blur, and lands from the other side.
+   *  A hard cut underneath (counted in `cuts`). dir 1 = the picture leaves to the left, as if the camera swung right. */
+  | { t: "whip"; frames: number; dir?: 1 | -1 }
+  /** zoom punch: the picture rushes in and blurs, cuts at the peak, and the new shot settles back from a push-in.
+   *  A hard cut underneath (counted in `cuts`). */
+  | { t: "zoom"; frames: number }
+  /** wipe: a band of colour sweeps across and off again; the cut is hidden under it (counted with the dips).
+   *  dir "up" reads as climbing, "left"/"right" as a comparison. */
+  | { t: "wipe"; frames: number; color?: string; dir?: "up" | "down" | "left" | "right" }
+  /** iris: a circle closes to a point on the old shot and opens out of a point on the new one; the cut is hidden
+   *  when it is shut (counted with the dips). at = the centre in 0..1 of the frame. */
+  | { t: "iris"; frames: number; color?: string; at?: [number, number] };
+
+/** a transition drawn over the picture: which one, and where we are in it. p runs -1 → 0 over the half before the
+ *  cut (the old shot leaving) and 0 → 1 over the half after it (the new shot arriving); |p| = 1 is no effect. */
+export type OverlayTransition = Extract<Transition, { t: "whip" | "zoom" | "wipe" | "iris" }>;
+export interface FxState { tr: OverlayTransition; p: number }
+/** transitions that are a real cut under the effect, as opposed to a cut hidden under a cover */
+export const isCutLike = (t: Transition["t"]) => t === "cut" || t === "whip" || t === "zoom";
+export const isCoverLike = (t: Transition["t"]) => t === "dip" || t === "wipe" || t === "iris";
 
 export interface ShotDef {
   id: string;

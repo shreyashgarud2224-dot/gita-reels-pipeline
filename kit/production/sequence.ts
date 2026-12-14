@@ -9,7 +9,7 @@
 // A `glide` does NOT create a cut: the camera travels out of the previous shot into this one, which is what the
 // measured reference grammar does most of the time. A `dip` is a cut hidden by a fade through a colour.
 
-import { mixCam, smoother, type ShotCam, type ShotDef, type Transition } from "./shots";
+import { isCoverLike, isCutLike, mixCam, smoother, type FxState, type OverlayTransition, type ShotCam, type ShotDef, type Transition } from "./shots";
 
 export interface PlacedShot extends ShotDef {
   index: number;
@@ -27,6 +27,8 @@ export interface FrameState {
   /** 0 = fully visible, 1 = fully covered by the dip colour */
   dip: number;
   dipColor: string;
+  /** a whip, zoom, wipe or iris in progress around this frame (drawn by <Short>), or null */
+  fx: FxState | null;
 }
 
 export interface Sequence {
@@ -35,7 +37,8 @@ export interface Sequence {
   /** frames where the PICTURE JUMPS. Only hard cuts: hand these to `checkers/camera_check.ts`, which measures a cut
    *  as a real jump and fails a declared cut it cannot see. */
   cuts: number[];
-  /** frames where a shot change is hidden by a fade. No camera jump is needed, so these are NOT in `cuts`. */
+  /** frames where a shot change is hidden by a fade, a wipe or an iris. No camera jump is needed, so these are NOT
+   *  in `cuts`. (A whip or a zoom IS a cut, dressed up, so those are in `cuts`.) */
   dips: number[];
   /** every shot change the viewer notices: cuts + dips. This is what to count against a "max cuts" limit. */
   breaks: number[];
@@ -57,13 +60,13 @@ export const sequence = (defs: ShotDef[]): Sequence => {
     if (b.from !== a.to) throw new SequenceError(`shot "${b.id}" starts at ${b.from} but "${a.id}" ends at ${a.to}: shots must be back to back`);
     if (b.enter.t === "glide" && b.set !== a.set) throw new SequenceError(`shot "${b.id}" glides out of "${a.id}" but they are on different sets (${a.set} → ${b.set}): use a cut or a dip`);
     if (b.enter.t === "glide" && b.enter.frames > Math.min(a.frames, b.frames)) throw new SequenceError(`shot "${b.id}": a ${b.enter.frames} f glide is longer than the shots it joins`);
-    if (b.enter.t === "dip" && b.enter.frames > Math.min(a.frames, b.frames)) throw new SequenceError(`shot "${b.id}": a ${b.enter.frames} f dip is longer than the shots it joins`);
+    if (b.enter.t !== "cut" && b.enter.t !== "glide" && b.enter.frames > Math.min(a.frames, b.frames)) throw new SequenceError(`shot "${b.id}": a ${b.enter.frames} f ${b.enter.t} is longer than the shots it joins`);
   }
   const total = shots[shots.length - 1].to;
   const cuts: number[] = [], dips: number[] = [];
   for (const s of shots.slice(1)) {
-    if (s.enter.t === "cut") cuts.push(s.from);
-    if (s.enter.t === "dip") dips.push(s.from);
+    if (isCutLike(s.enter.t)) cuts.push(s.from);
+    if (isCoverLike(s.enter.t)) dips.push(s.from);
   }
   const breaks = [...cuts, ...dips].sort((a, b) => a - b);
 
@@ -103,7 +106,17 @@ export const sequence = (defs: ShotDef[]): Sequence => {
       const n = after.frames, half = n / 2, start = next!.from - half;
       if (f >= start) { dip = Math.max(dip, (f - start) / half); dipColor = after.color ?? "#000000"; }
     }
-    return { shot: s, local, u: s.frames > 1 ? local / (s.frames - 1) : 0, cam, dip: Math.min(1, dip), dipColor };
+    // a whip / zoom / wipe / iris is centred on the cut, exactly like a dip: p = -1 → 0 before it, 0 → 1 after it
+    let fx: FxState | null = null;
+    const fxOf = (sh: PlacedShot): OverlayTransition | null =>
+      sh.enter.t === "whip" || sh.enter.t === "zoom" || sh.enter.t === "wipe" || sh.enter.t === "iris" ? sh.enter : null;
+    const fxHere = fxOf(s), fxNext = next ? fxOf(next) : null;
+    if (fxHere && local < fxHere.frames / 2) fx = { tr: fxHere, p: local / (fxHere.frames / 2) };
+    if (fxNext) {
+      const half = fxNext.frames / 2, start = next!.from - half;
+      if (f >= start) fx = { tr: fxNext, p: -1 + (f - start) / half };
+    }
+    return { shot: s, local, u: s.frames > 1 ? local / (s.frames - 1) : 0, cam, dip: Math.min(1, dip), dipColor, fx };
   };
 
   return { shots, total, cuts, dips, breaks, sets: [...new Set(shots.map((s) => s.set))], at };
