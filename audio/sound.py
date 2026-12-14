@@ -168,7 +168,10 @@ required pip packages: numpy scipy   (optional: soundfile; non-WAV inputs otherw
         return out
 
     music_specs = specs(a.music, "music", a.music_lib)
-    amb_specs = specs(a.ambience, "ambience", a.ambience_lib or a.music_lib)
+    # a bare ambience name ("office") belongs in the LIBRARY's ambience folder, not in the music folder: falling back
+    # to --music-lib sent every room change looking for sounds/music/office.wav and stopped the mix dead
+    amb_lib = a.ambience_lib or (os.path.join(a.sfx_lib, "ambience") if a.sfx_lib else None) or a.music_lib
+    amb_specs = specs(a.ambience, "ambience", amb_lib)
     cues = [c for c in cues if "music" not in c and "ambience" not in c]
     lib = sfxlib.Library(a.sfx_lib) if a.sfx_lib and any("sfx" in c for c in cues) else None
     fx = np.zeros((2, n))

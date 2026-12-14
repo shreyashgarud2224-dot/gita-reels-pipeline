@@ -270,7 +270,9 @@ start and end, so `layout.ts` cuts on `L[i] - 4` — four frames early, so the p
 word lands. Re-narrating the script re-times the whole edit.
 
 **The room changes with the picture.** `sound.py` takes several ambience beds the same way it takes music beds, so
-the office tone and the battlefield wind swap on the cut: `{ f, ambience: "battlefield" }` in `cues.ts`.
+the office tone and the battlefield wind swap on the cut: `{ f, ambience: "battlefield" }` in `cues.ts`. A bare name
+like that is looked up in `--ambience-lib`, which defaults to `<--sfx-lib>/ambience` — not in `--music-lib`, where it
+used to look, which made every room change stop the mix with `file not found: sounds/music/office.wav`.
 
 ## The full loop for one short
 
