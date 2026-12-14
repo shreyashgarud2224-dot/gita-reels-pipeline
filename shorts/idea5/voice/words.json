@@ -1,0 +1,782 @@
+{
+ "draft": false,
+ "source": "chatterbox+whisper",
+ "voice": "chatterbox",
+ "pace": null,
+ "steady": false,
+ "speaker": null,
+ "wav_sha1": "4ed6ca3a02c98158cdb8eb91d011a8004ea5d6ee",
+ "wps": 3.09,
+ "duration": 43.44,
+ "lines": [
+  {
+   "role": "NARRATOR",
+   "text": "You think you're too busy for the Bhagavad Gita?",
+   "start": 0.237,
+   "end": 2.417,
+   "matched": 8,
+   "words": 9
+  },
+  {
+   "role": "ARJUNA",
+   "text": "I have a family to look after.",
+   "start": 3.057,
+   "end": 4.347,
+   "matched": 6,
+   "words": 7
+  },
+  {
+   "role": "ARJUNA",
+   "text": "A kingdom to run. An army to lead.",
+   "start": 4.965,
+   "end": 6.879,
+   "matched": 8,
+   "words": 8
+  },
+  {
+   "role": "NARRATOR",
+   "text": "That's Arjuna. Four wives. Children. A war in front of him.",
+   "start": 7.631,
+   "end": 10.757,
+   "matched": 11,
+   "words": 11
+  },
+  {
+   "role": "NARRATOR",
+   "text": "And he's the one Krishna gave the Gita to.",
+   "start": 11.6,
+   "end": 13.572,
+   "matched": 8,
+   "words": 9
+  },
+  {
+   "role": "NARRATOR",
+   "text": "Not Narada, a lifelong celibate.",
+   "start": 14.324,
+   "end": 16.543,
+   "matched": 4,
+   "words": 5
+  },
+  {
+   "role": "NARRATOR",
+   "text": "Not Hanuman, who renounced the world.",
+   "start": 17.185,
+   "end": 19.364,
+   "matched": 6,
+   "words": 6
+  },
+  {
+   "role": "NARRATOR",
+   "text": "So why a stressed family man, in the middle of a crisis?",
+   "start": 20.045,
+   "end": 23.065,
+   "matched": 11,
+   "words": 12
+  },
+  {
+   "role": "NARRATOR",
+   "text": "Teach a monk in the Himalayas, and we'd all have an excuse.",
+   "start": 23.748,
+   "end": 26.843,
+   "matched": 12,
+   "words": 12
+  },
+  {
+   "role": "NARRATOR",
+   "text": "This is only for monks. I'm too busy. My life is too worldly.",
+   "start": 27.809,
+   "end": 31.037,
+   "matched": 12,
+   "words": 13
+  },
+  {
+   "role": "NARRATOR",
+   "text": "So Krishna chose a man with a family, a kingdom and a war.",
+   "start": 31.725,
+   "end": 35.043,
+   "matched": 12,
+   "words": 13
+  },
+  {
+   "role": "NARRATOR",
+   "text": "The Gita was never meant to pull you out of your life.",
+   "start": 35.855,
+   "end": 38.11,
+   "matched": 12,
+   "words": 12
+  },
+  {
+   "role": "NARRATOR",
+   "text": "It was spoken in the middle of one.",
+   "start": 38.948,
+   "end": 40.494,
+   "matched": 7,
+   "words": 8
+  },
+  {
+   "role": "NARRATOR",
+   "text": "So, are you still too busy?",
+   "start": 41.252,
+   "end": 42.777,
+   "matched": 5,
+   "words": 6
+  }
+ ],
+ "words": [
+  {
+   "word": "You",
+   "start": 0.237,
+   "end": 0.34
+  },
+  {
+   "word": "think",
+   "start": 0.34,
+   "end": 0.58
+  },
+  {
+   "word": "you're",
+   "start": 0.58,
+   "end": 0.84
+  },
+  {
+   "word": "too",
+   "start": 0.84,
+   "end": 1.02
+  },
+  {
+   "word": "busy",
+   "start": 1.02,
+   "end": 1.28
+  },
+  {
+   "word": "for",
+   "start": 1.28,
+   "end": 1.48
+  },
+  {
+   "word": "the",
+   "start": 1.48,
+   "end": 1.66
+  },
+  {
+   "word": "Bhagavad",
+   "start": 1.66,
+   "end": 2.02
+  },
+  {
+   "word": "Gita?",
+   "start": 2.02,
+   "end": 2.28
+  },
+  {
+   "word": "I",
+   "start": 3.057,
+   "end": 3.14
+  },
+  {
+   "word": "have",
+   "start": 3.14,
+   "end": 3.26
+  },
+  {
+   "word": "a",
+   "start": 3.26,
+   "end": 3.38
+  },
+  {
+   "word": "family",
+   "start": 3.38,
+   "end": 3.56
+  },
+  {
+   "word": "to",
+   "start": 3.56,
+   "end": 3.8
+  },
+  {
+   "word": "look",
+   "start": 3.8,
+   "end": 3.92
+  },
+  {
+   "word": "after.",
+   "start": 3.92,
+   "end": 4.26
+  },
+  {
+   "word": "A",
+   "start": 4.96,
+   "end": 5.06
+  },
+  {
+   "word": "kingdom",
+   "start": 5.06,
+   "end": 5.24
+  },
+  {
+   "word": "to",
+   "start": 5.24,
+   "end": 5.58
+  },
+  {
+   "word": "run.",
+   "start": 5.58,
+   "end": 5.74
+  },
+  {
+   "word": "An",
+   "start": 6.04,
+   "end": 6.14
+  },
+  {
+   "word": "army",
+   "start": 6.14,
+   "end": 6.32
+  },
+  {
+   "word": "to",
+   "start": 6.32,
+   "end": 6.58
+  },
+  {
+   "word": "lead.",
+   "start": 6.58,
+   "end": 6.82
+  },
+  {
+   "word": "That's",
+   "start": 7.6,
+   "end": 7.94
+  },
+  {
+   "word": "Arjuna.",
+   "start": 7.94,
+   "end": 8.24
+  },
+  {
+   "word": "Four",
+   "start": 8.54,
+   "end": 8.72
+  },
+  {
+   "word": "wives.",
+   "start": 8.72,
+   "end": 9.1
+  },
+  {
+   "word": "Children.",
+   "start": 9.34,
+   "end": 9.48
+  },
+  {
+   "word": "A",
+   "start": 9.8,
+   "end": 9.9
+  },
+  {
+   "word": "war",
+   "start": 9.9,
+   "end": 10.12
+  },
+  {
+   "word": "in",
+   "start": 10.12,
+   "end": 10.32
+  },
+  {
+   "word": "front",
+   "start": 10.32,
+   "end": 10.48
+  },
+  {
+   "word": "of",
+   "start": 10.48,
+   "end": 10.62
+  },
+  {
+   "word": "him.",
+   "start": 10.62,
+   "end": 10.8
+  },
+  {
+   "word": "And",
+   "start": 11.6,
+   "end": 11.7
+  },
+  {
+   "word": "he's",
+   "start": 11.7,
+   "end": 11.94
+  },
+  {
+   "word": "the",
+   "start": 11.94,
+   "end": 12.06
+  },
+  {
+   "word": "one",
+   "start": 12.06,
+   "end": 12.22
+  },
+  {
+   "word": "Krishna",
+   "start": 12.22,
+   "end": 12.52
+  },
+  {
+   "word": "gave",
+   "start": 12.52,
+   "end": 12.78
+  },
+  {
+   "word": "the",
+   "start": 12.78,
+   "end": 12.96
+  },
+  {
+   "word": "Gita",
+   "start": 12.96,
+   "end": 13.16
+  },
+  {
+   "word": "to.",
+   "start": 13.16,
+   "end": 13.5
+  },
+  {
+   "word": "Not",
+   "start": 14.324,
+   "end": 14.48
+  },
+  {
+   "word": "Narada,",
+   "start": 14.48,
+   "end": 14.92
+  },
+  {
+   "word": "a",
+   "start": 15.3,
+   "end": 15.42
+  },
+  {
+   "word": "lifelong",
+   "start": 15.42,
+   "end": 15.82
+  },
+  {
+   "word": "celibate.",
+   "start": 15.82,
+   "end": 16.52
+  },
+  {
+   "word": "Not",
+   "start": 17.16,
+   "end": 17.4
+  },
+  {
+   "word": "Hanuman,",
+   "start": 17.4,
+   "end": 17.82
+  },
+  {
+   "word": "who",
+   "start": 18.16,
+   "end": 18.3
+  },
+  {
+   "word": "renounced",
+   "start": 18.3,
+   "end": 18.72
+  },
+  {
+   "word": "the",
+   "start": 18.72,
+   "end": 18.98
+  },
+  {
+   "word": "world.",
+   "start": 18.98,
+   "end": 19.28
+  },
+  {
+   "word": "So",
+   "start": 20.045,
+   "end": 20.22
+  },
+  {
+   "word": "why",
+   "start": 20.22,
+   "end": 20.52
+  },
+  {
+   "word": "a",
+   "start": 20.52,
+   "end": 20.7
+  },
+  {
+   "word": "stressed",
+   "start": 20.7,
+   "end": 20.96
+  },
+  {
+   "word": "family",
+   "start": 20.96,
+   "end": 21.36
+  },
+  {
+   "word": "man,",
+   "start": 21.36,
+   "end": 21.7
+  },
+  {
+   "word": "in",
+   "start": 21.7,
+   "end": 22.06
+  },
+  {
+   "word": "the",
+   "start": 22.06,
+   "end": 22.14
+  },
+  {
+   "word": "middle",
+   "start": 22.14,
+   "end": 22.28
+  },
+  {
+   "word": "of",
+   "start": 22.28,
+   "end": 22.46
+  },
+  {
+   "word": "a",
+   "start": 22.46,
+   "end": 22.6
+  },
+  {
+   "word": "crisis?",
+   "start": 22.6,
+   "end": 22.88
+  },
+  {
+   "word": "Teach",
+   "start": 23.74,
+   "end": 23.9
+  },
+  {
+   "word": "a",
+   "start": 23.9,
+   "end": 24.14
+  },
+  {
+   "word": "monk",
+   "start": 24.14,
+   "end": 24.32
+  },
+  {
+   "word": "in",
+   "start": 24.32,
+   "end": 24.5
+  },
+  {
+   "word": "the",
+   "start": 24.5,
+   "end": 24.64
+  },
+  {
+   "word": "Himalayas,",
+   "start": 24.64,
+   "end": 25.12
+  },
+  {
+   "word": "and",
+   "start": 25.12,
+   "end": 25.52
+  },
+  {
+   "word": "we'd",
+   "start": 25.52,
+   "end": 25.8
+  },
+  {
+   "word": "all",
+   "start": 25.8,
+   "end": 25.94
+  },
+  {
+   "word": "have",
+   "start": 25.94,
+   "end": 26.16
+  },
+  {
+   "word": "an",
+   "start": 26.16,
+   "end": 26.28
+  },
+  {
+   "word": "excuse.",
+   "start": 26.28,
+   "end": 26.66
+  },
+  {
+   "word": "This",
+   "start": 27.809,
+   "end": 27.88
+  },
+  {
+   "word": "is",
+   "start": 27.88,
+   "end": 28.02
+  },
+  {
+   "word": "only",
+   "start": 28.02,
+   "end": 28.22
+  },
+  {
+   "word": "for",
+   "start": 28.22,
+   "end": 28.42
+  },
+  {
+   "word": "monks.",
+   "start": 28.42,
+   "end": 28.7
+  },
+  {
+   "word": "I'm",
+   "start": 28.9,
+   "end": 29.0
+  },
+  {
+   "word": "too",
+   "start": 29.0,
+   "end": 29.12
+  },
+  {
+   "word": "busy.",
+   "start": 29.12,
+   "end": 29.46
+  },
+  {
+   "word": "My",
+   "start": 29.74,
+   "end": 29.86
+  },
+  {
+   "word": "life",
+   "start": 29.86,
+   "end": 30.1
+  },
+  {
+   "word": "is",
+   "start": 30.1,
+   "end": 30.28
+  },
+  {
+   "word": "too",
+   "start": 30.28,
+   "end": 30.52
+  },
+  {
+   "word": "worldly.",
+   "start": 30.52,
+   "end": 30.94
+  },
+  {
+   "word": "So",
+   "start": 31.725,
+   "end": 31.92
+  },
+  {
+   "word": "Krishna",
+   "start": 31.92,
+   "end": 32.24
+  },
+  {
+   "word": "chose",
+   "start": 32.24,
+   "end": 32.62
+  },
+  {
+   "word": "a",
+   "start": 32.62,
+   "end": 32.84
+  },
+  {
+   "word": "man",
+   "start": 32.84,
+   "end": 32.98
+  },
+  {
+   "word": "with",
+   "start": 32.98,
+   "end": 33.16
+  },
+  {
+   "word": "a",
+   "start": 33.16,
+   "end": 33.3
+  },
+  {
+   "word": "family,",
+   "start": 33.3,
+   "end": 33.66
+  },
+  {
+   "word": "a",
+   "start": 34.06,
+   "end": 34.1
+  },
+  {
+   "word": "kingdom",
+   "start": 34.1,
+   "end": 34.32
+  },
+  {
+   "word": "and",
+   "start": 34.32,
+   "end": 34.58
+  },
+  {
+   "word": "a",
+   "start": 34.58,
+   "end": 34.7
+  },
+  {
+   "word": "war.",
+   "start": 34.7,
+   "end": 35.0
+  },
+  {
+   "word": "The",
+   "start": 35.82,
+   "end": 35.98
+  },
+  {
+   "word": "Gita",
+   "start": 35.98,
+   "end": 36.18
+  },
+  {
+   "word": "was",
+   "start": 36.18,
+   "end": 36.42
+  },
+  {
+   "word": "never",
+   "start": 36.42,
+   "end": 36.74
+  },
+  {
+   "word": "meant",
+   "start": 36.74,
+   "end": 36.96
+  },
+  {
+   "word": "to",
+   "start": 36.96,
+   "end": 37.12
+  },
+  {
+   "word": "pull",
+   "start": 37.12,
+   "end": 37.24
+  },
+  {
+   "word": "you",
+   "start": 37.24,
+   "end": 37.4
+  },
+  {
+   "word": "out",
+   "start": 37.4,
+   "end": 37.52
+  },
+  {
+   "word": "of",
+   "start": 37.52,
+   "end": 37.62
+  },
+  {
+   "word": "your",
+   "start": 37.62,
+   "end": 37.74
+  },
+  {
+   "word": "life.",
+   "start": 37.74,
+   "end": 38.04
+  },
+  {
+   "word": "It",
+   "start": 38.948,
+   "end": 39.02
+  },
+  {
+   "word": "was",
+   "start": 39.02,
+   "end": 39.12
+  },
+  {
+   "word": "spoken",
+   "start": 39.12,
+   "end": 39.4
+  },
+  {
+   "word": "in",
+   "start": 39.4,
+   "end": 39.64
+  },
+  {
+   "word": "the",
+   "start": 39.64,
+   "end": 39.74
+  },
+  {
+   "word": "middle",
+   "start": 39.74,
+   "end": 39.92
+  },
+  {
+   "word": "of",
+   "start": 39.92,
+   "end": 40.12
+  },
+  {
+   "word": "one.",
+   "start": 40.12,
+   "end": 40.38
+  },
+  {
+   "word": "So,",
+   "start": 41.252,
+   "end": 41.52
+  },
+  {
+   "word": "are",
+   "start": 41.52,
+   "end": 41.86
+  },
+  {
+   "word": "you",
+   "start": 41.86,
+   "end": 41.96
+  },
+  {
+   "word": "still",
+   "start": 41.96,
+   "end": 42.18
+  },
+  {
+   "word": "too",
+   "start": 42.18,
+   "end": 42.36
+  },
+  {
+   "word": "busy?",
+   "start": 42.36,
+   "end": 42.68
+  }
+ ]
+}
