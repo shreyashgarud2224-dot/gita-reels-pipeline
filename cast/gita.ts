@@ -1,6 +1,6 @@
 // CAST · the recurring figures of the Gita reels, drawn in the same style as everyone else: a round face plate, stick
-// limbs, a bean of a body with the clothes painted on. DRAFT designs for Shreyash's review (2026-12-14) — nothing
-// here is approved yet. Traditional markers kept so each is recognisable at a glance:
+// limbs, a bean of a body with the clothes painted on. APPROVED by Shreyash on 2026-12-14 (the second round:
+// bluish-black Krishna and both expression sets). Traditional markers kept so each is recognisable at a glance:
 //   KRISHNA  bluish-black complexion, yellow silk (pitambara), peacock feather in a tall crown, garland, gold earring;
 //            on the chariot he is the driver, so he holds the reins.
 //   ARJUNA   the warrior: crown with points, red tunic under a gold breastplate, the bow (Gandiva) in his left hand,
