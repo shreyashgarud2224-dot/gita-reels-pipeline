@@ -44,6 +44,7 @@ from loudness import integrated, read_audio, stereo, true_peak, write_wav  # noq
 from tts_voice import fallback, syllables  # noqa: E402
 
 SR = 48000
+WHISPER_SR = 16000      # faster-whisper listens at 16 kHz and assumes a raw array already is: see whisper_words
 
 
 def read_script(path):
@@ -101,14 +102,21 @@ def norm(w):
     return re.sub(r"[^a-z0-9]", "", w.lower())
 
 
-def whisper_words(x, model_name, lang, prompt):
+def whisper_words(x, model_name, lang, prompt=None):
+    """Two traps here, both silent — they give you a plausible words.json that is simply wrong:
+    1. faster-whisper reads a raw array as 16 kHz WHATEVER it actually is. Hand it our 48 kHz take and it hears
+       a voice three times slower and an octave and a half down, transcribes gibberish, and reports every time
+       x3. Resample to 16 kHz first; it only ever listens at that rate anyway.
+    2. `initial_prompt` is not a hint about the words, it is text pretended to precede the audio. Priming it with
+       the script made it skip the first 14 seconds as already said. Left off by default for that reason."""
     try:
         from faster_whisper import WhisperModel
     except ImportError:
         sys.exit("faster-whisper is not installed: pip install faster-whisper   (or use --timing even)")
     model = WhisperModel(model_name, device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(x.astype(np.float32), language=lang, word_timestamps=True,
-                               initial_prompt=prompt, vad_filter=False)
+    x16 = signal.resample_poly(np.asarray(x, np.float64), WHISPER_SR, SR).astype(np.float32)
+    segs, _ = model.transcribe(x16, language=lang, word_timestamps=True,
+                               initial_prompt=prompt or None, vad_filter=False)
     out = []
     for s in segs:
         for w in (s.words or []):
@@ -121,7 +129,7 @@ def align(tokens, heard, a, b):
     """Script tokens get the times of the words the transcriber heard, matched by spelling. A token with no match
     is timed by syllables across the stretch between its matched neighbours, so it never lands outside the line."""
     if not heard:
-        return fallback(tokens, a, b), len(tokens)
+        return fallback(tokens, a, b), 0      # nothing was heard here: none of these words is timed, all guessed
     sm = difflib.SequenceMatcher(None, [norm(t) for t in tokens], [norm(h["word"]) for h in heard], autojunk=False)
     spans = [None] * len(tokens)
     for i, j, n in sm.get_matching_blocks():
@@ -160,6 +168,8 @@ def main():
                     help="whisper: word times from faster-whisper (default). even: spread by syllables, no model")
     ap.add_argument("--model", default="small.en", help="faster-whisper model (default small.en)")
     ap.add_argument("--lang", default="en")
+    ap.add_argument("--prompt", help="text to prime the transcriber with. Off by default: priming it with the "
+                                     "script made it skip the opening as already spoken")
     ap.add_argument("--lufs", type=float, default=-18.0)
     ap.add_argument("--pause", type=float, default=0.25, help="shortest silence that separates two lines (default 0.25 s)")
     ap.add_argument("--voice-name", default="chatterbox", help="what to record as the voice in words.json")
@@ -187,8 +197,7 @@ def main():
 
     heard = []
     if o.timing == "whisper":
-        prompt = " ".join(t for _, t in script)[:220]
-        heard = whisper_words(x, o.model, o.lang, prompt)
+        heard = whisper_words(x, o.model, o.lang, o.prompt)
         print(f"faster-whisper heard {len(heard)} words")
 
     words, lines, matched_all, tokens_all = [], [], 0, 0

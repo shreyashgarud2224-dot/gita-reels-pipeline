@@ -159,6 +159,21 @@ python audio/voice_import.py take.wav --script script.txt \
 `--timing whisper` (the default) needs `pip install faster-whisper`, whose model comes from huggingface.co — so
 that step runs on your own machine, not in the cloud container.
 
+**Two traps in faster-whisper, both silent** — each one hands you a plausible words.json that is simply wrong,
+and both were hit on the first real take:
+
+- **It reads a raw array as 16 kHz whatever it actually is.** Given our 48 kHz take it heard a voice three times
+  slower and well over an octave down, transcribed gibberish, and reported every time ×3. It matched 14 of 131
+  words and the rest were quietly filled in by syllables. `whisper_words()` resamples to 16 kHz first.
+- **`initial_prompt` is not a hint about the words**, it is text pretended to have come just before the audio.
+  Priming it with the script made it skip the first 14 seconds as though already spoken: 91 words instead of 131.
+  It is off by default; `--prompt` turns it on.
+
+Measured on the 131-word idea 5 take once both were fixed: **122 of 131 words timed from the audio**, the other
+nine spread by syllables inside their own line, all 14 lines found, no overlapping words. Always read the
+"N/M words timed by the transcriber" line — a low number there means something upstream is wrong, not that the
+take is hard to hear.
+
 **Recorded.** `audio/voice_prep.py` (upstream) levels and tightens a real take, then gets word timings from
 faster-whisper — which downloads its model from huggingface.co, so that step runs on your own machine.
 
