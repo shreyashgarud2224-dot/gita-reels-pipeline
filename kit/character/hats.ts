@@ -10,7 +10,9 @@ export type Hat =
   /** a tall crown: a tiered cone (mukuta) or, with `spikes`, a crenellated one; an optional peacock feather on one side */
   | { t: "crown"; color: string; trim: string; jewel?: string; height?: number; spikes?: number; feather?: { color: string; eye: string; side?: 1 | -1 } };
 /** Hair: a cap that reaches `theta` at the front (rad from the crown) with a spiky fringe and covers down to the nape at the back; `tufts` = spikes with volume; `fall` = long lock that drops over one eye. */
-export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number } }
+export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number };
+  /** a bun at the back of the head: its radius (D) */
+  bun?: number }
 
 const cache = new Map<string, THREE.Object3D>();
 type P2 = [number, number];
@@ -146,6 +148,11 @@ export function makeHair(p: Hair, light: V3): THREE.Object3D {
     const q = capPoint(HAIR_R, HAIR_RY, theta, phi, 0, vol), nor = new THREE.Vector3(q[0] / R, q[1] / RY, q[2] / R).normalize(), dir = nor.clone().add(new THREE.Vector3(0, 0.4, 0)).normalize();
     const m = new THREE.Group(); m.position.set(q[0], q[1], q[2]).addScaledVector(dir, 0.045); m.quaternion.setFromUnitVectors(Y, dir); m.scale.setScalar(0.85 + (0.3 * ((i * 5) % 4)) / 3);
     const h = new THREE.Mesh(coneInk, inner); h.position.y = 0.012; m.add(new THREE.Mesh(cone, spikeMat(phi)), h); g.add(m);
+  }
+  if (p.bun) {   // a bun at the back of the head, a little above the middle, with its own ink shell
+    const b = new THREE.Group(), r = p.bun;
+    b.add(new THREE.Mesh(new THREE.SphereGeometry(r, 28, 18), spikeMat(Math.PI)), new THREE.Mesh(new THREE.SphereGeometry(r + 0.028, 28, 18), inner));
+    b.position.set(0, HAIR_RY * 0.12, -(HAIR_R + vol + r * 0.45)); b.scale.set(1, 0.9, 0.85); g.add(b);
   }
   cache.set(k, g); return g.clone();
 }

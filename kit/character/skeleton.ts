@@ -35,6 +35,7 @@ export interface Face {
   tear?: number;                                              // 0..1: a tear on the cheek under the image-right eye (size)
   lidSlant?: number;                                          // "lotus" and "O" eyes: > 0 drops the lid at the inner corner (anger), < 0 at the outer (softness, sorrow)
   iris?: number;                                              // "lotus" eyes: iris size (1 = normal; smaller = a hard stare)
+  bindi?: string;                                             // colour of a dot between the brows
 }
 
 export interface Pose3 {

@@ -330,6 +330,9 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
       x.restore(); }
     x.restore();
   }
+  if (face.bindi) {   // a dot between the brows, with a thin ink edge
+    x.save(); x.fillStyle = face.bindi; x.strokeStyle = LINE; x.lineWidth = 0.006; x.beginPath(); x.arc(dx, ey - 0.15 - (face.brows?.height ?? 0) * 0.5, 0.022, 0, Math.PI * 2); x.fill(); x.stroke(); x.restore();
+  }
   if (face.tear) {   // a tear on the cheek under the image-right eye
     const tx = dx + sep / 2 + 0.03 * comp, ty = ey + 0.1, r = 0.028 * face.tear + 0.012;
     x.save(); x.fillStyle = "#A9DBF5"; x.strokeStyle = LINE; x.lineWidth = 0.008;
