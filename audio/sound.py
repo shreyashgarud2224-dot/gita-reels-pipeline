@@ -24,6 +24,8 @@ Keys:
   pan     -1 left .. 1 right (default 0)       seed  which of the matches to use (default 0)
   rate    <1 lower/longer, >1 higher/shorter   max   cut the sound after this many seconds (10 ms fade)
   music   instead of sfx/file: change the music bed here (a file relative to cues.json, or a name in --music-lib)
+  ambience  instead of sfx/file: change the ambience bed here, the same way (a short that cuts between an office
+            and a battlefield wants the room tone to change with the picture)
 """
 import argparse
 import json
@@ -127,7 +129,10 @@ required pip packages: numpy scipy   (optional: soundfile; non-WAV inputs otherw
     ap.add_argument("--music-xf", type=float, default=1.5, help="how long the old bed takes to fade out around a change, in seconds (default 1.5)")
     ap.add_argument("--music-lu", type=float, default=15.0, help="music level under the voice in LU before ducking (default 15)")
     ap.add_argument("--duck-db", type=float, default=8.0, help="how much the music drops while someone speaks (default 8 dB)")
-    ap.add_argument("--ambience", help="ambience bed file (birds, wind, crowd...); looped, 26 LU under the voice (optional)")
+    ap.add_argument("--ambience", action="append", default=[],
+                    help="ambience bed (birds, wind, crowd...); looped, 26 LU under the voice. Repeat as FILE@WHEN for a change")
+    ap.add_argument("--ambience-lib", default=os.environ.get("AMBIENCE_LIB"),
+                    help="folder of ambience beds, for bare names in --ambience or in cues (default: $AMBIENCE_LIB)")
     ap.add_argument("--ambience-lu", type=float, default=26.0, help="ambience level under the voice in LU (default 26)")
     ap.add_argument("--fps", type=float, default=30.0, help="frame rate used for cues given in frames (default 30)")
     ap.add_argument("--target", type=float, default=TARGET_LUFS, help="integrated loudness of the mix (default -14 LUFS)")
@@ -150,17 +155,21 @@ required pip packages: numpy scipy   (optional: soundfile; non-WAV inputs otherw
     cues.sort(key=lambda c: c["_t"])
     base_dir = os.path.dirname(os.path.abspath(a.cues))
 
-    def music_path(name, rel_to):
+    def music_path(name, rel_to, lib):
         if os.path.splitext(name)[1]:
             return name if os.path.isabs(name) or rel_to is None else os.path.join(rel_to, name)
-        if not a.music_lib:
-            raise SystemExit(f"music '{name}' is a bare name: pass --music-lib FOLDER or set MUSIC_LIB")
-        return os.path.join(a.music_lib, name + ".wav")
+        if not lib:
+            raise SystemExit(f"'{name}' is a bare name: pass --music-lib / --ambience-lib FOLDER")
+        return os.path.join(lib, name + ".wav")
 
-    music_specs = [(lambda p, w: music_path(p, None) + (("@" + w) if w else ""))(*m.partition("@")[::2])
-                   for m in a.music]
-    music_specs += [f"{music_path(c['music'], base_dir)}@{c['_t']}" for c in cues if "music" in c]
-    cues = [c for c in cues if "music" not in c]
+    def specs(flags, key, lib):
+        out = [(lambda p, w: music_path(p, None, lib) + (("@" + w) if w else ""))(*m.partition("@")[::2]) for m in flags]
+        out += [f"{music_path(c[key], base_dir, lib)}@{c['_t']}" for c in cues if key in c]
+        return out
+
+    music_specs = specs(a.music, "music", a.music_lib)
+    amb_specs = specs(a.ambience, "ambience", a.ambience_lib or a.music_lib)
+    cues = [c for c in cues if "music" not in c and "ambience" not in c]
     lib = sfxlib.Library(a.sfx_lib) if a.sfx_lib and any("sfx" in c for c in cues) else None
     fx = np.zeros((2, n))
     for c in cues:
@@ -208,8 +217,8 @@ required pip packages: numpy scipy   (optional: soundfile; non-WAV inputs otherw
 
     # ambience (optional), very low
     amb = np.zeros((2, n))
-    if a.ambience:
-        amb = bed(a.ambience, a.ambience_lu)
+    if amb_specs:
+        amb = music_beds(amb_specs, a.ambience_lu)
         k = min(samples(0.5), n // 2)
         amb[:, :k] *= np.linspace(0, 1, k)
         amb[:, n - k:] *= np.linspace(1, 0, k)

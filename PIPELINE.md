@@ -242,6 +242,36 @@ sound ends inside a fade (a partial still ringing when its buffer ran out clicke
 −14.0 LUFS, −1.2 dBTP, music ~20 LU under the voice after ducking. `sound.py` now measures a gap from the end of an
 effect, so a ticking clock fills its stretch.
 
+## 12 · The first real short — `shorts/idea5/`
+
+Episode 1, idea 5: *"Krishna didn't give this to a monk."* 43.8 s, 131 words, 14 shots, narrated with Chatterbox
+and brought in with `voice_import.py`. It builds no scenery of its own: it cuts between `kit/sets/office.ts` and
+`kit/sets/kurukshetra.ts`, and uses the approved Krishna and Arjuna from `cast/gita.ts`.
+
+```
+npm run check:idea5     # the edit, camera and contacts, without rendering
+npm run cues:idea5      # the spot sheet (also run by mix:idea5)
+npm run render:idea5    # 540x960 review copy      · render:idea5:full for 1080x1920
+npm run tear:idea5      # no torn frames
+npm run mix:idea5       # voice + music + effects onto the picture
+```
+
+**Narada and Hanuman are named, not shown.** The script names two renunciates the Gita was *not* given to. Rather
+than invent two characters for four seconds, the picture stays on the man who did get it. It reads as a deliberate
+choice instead of a thin one, and it costs nothing to build. Showing them is a later decision, not a gap.
+
+**The chariot's canopy stands on four gold posts** at x = ±0.70, z = ±0.62. A camera not aimed between the near
+pair puts a post through somebody's face, and a post landing BETWEEN two faces splits the frame in half. Every
+field camera in `layout.ts` is placed to avoid both; where it cannot, the second person is left out of frame.
+From the side, Krishna simply hides Arjuna, so the two-shot is taken from well back on +z.
+
+**Beats come from the take, not a stopwatch.** `voice_import.py` writes a `"lines"` array with each spoken line's
+start and end, so `layout.ts` cuts on `L[i] - 4` — four frames early, so the picture is already there when the
+word lands. Re-narrating the script re-times the whole edit.
+
+**The room changes with the picture.** `sound.py` takes several ambience beds the same way it takes music beds, so
+the office tone and the battlefield wind swap on the cut: `{ f, ambience: "battlefield" }` in `cues.ts`.
+
 ## The full loop for one short
 
 ```

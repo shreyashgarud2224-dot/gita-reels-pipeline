@@ -1,0 +1,157 @@
+[
+ {
+  "f": 0,
+  "music": "tension",
+  "note": "the hook: too busy"
+ },
+ {
+  "f": 0,
+  "ambience": "office",
+  "note": "strip lights, a far keyboard"
+ },
+ {
+  "f": 0,
+  "sfx": "clock ticking loop",
+  "db": -22,
+  "max": 2.7333333333333334,
+  "note": "time running out"
+ },
+ {
+  "f": 12,
+  "sfx": "page turn",
+  "db": -17,
+  "note": "another sheet off the pile"
+ },
+ {
+  "f": 84,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 88,
+  "ambience": "battlefield",
+  "note": "wind, a far army"
+ },
+ {
+  "f": 153,
+  "sfx": "conch",
+  "db": -15,
+  "note": "the army he has to lead"
+ },
+ {
+  "f": 175,
+  "sfx": "war drum",
+  "db": -18,
+  "note": "under the wide"
+ },
+ {
+  "f": 239,
+  "sfx": "war drum",
+  "db": -20,
+  "seed": 1,
+  "note": "distant, keeps the field alive"
+ },
+ {
+  "f": 348,
+  "music": "calm",
+  "note": "the turn: and he's the one Krishna gave it to"
+ },
+ {
+  "f": 348,
+  "sfx": "shimmer",
+  "db": -16,
+  "note": "Krishna gave it to HIM"
+ },
+ {
+  "f": 450,
+  "sfx": "war drum",
+  "db": -23,
+  "seed": 2,
+  "note": "far off, behind the lines"
+ },
+ {
+  "f": 540,
+  "sfx": "cloth",
+  "db": -22,
+  "seed": 2,
+  "note": "he shifts his weight"
+ },
+ {
+  "f": 601,
+  "sfx": "thud",
+  "db": -17,
+  "note": "the crisis lands"
+ },
+ {
+  "f": 704,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 708,
+  "ambience": "office",
+  "note": "back indoors"
+ },
+ {
+  "f": 814,
+  "sfx": "keyboard",
+  "db": -21,
+  "max": 2.4,
+  "note": "still working through it"
+ },
+ {
+  "f": 944,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 948,
+  "ambience": "battlefield"
+ },
+ {
+  "f": 952,
+  "sfx": "temple bell",
+  "db": -17,
+  "note": "so Krishna chose him"
+ },
+ {
+  "f": 1010,
+  "sfx": "cloth",
+  "db": -22,
+  "seed": 4,
+  "note": "Arjuna straightens up"
+ },
+ {
+  "f": 1086,
+  "sfx": "cloth",
+  "db": -22,
+  "seed": 3,
+  "note": "the reins move"
+ },
+ {
+  "f": 1184,
+  "sfx": "war drum",
+  "db": -21,
+  "seed": 1,
+  "note": "the armies are still there"
+ },
+ {
+  "f": 1230,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 1234,
+  "ambience": "office"
+ },
+ {
+  "f": 1244,
+  "sfx": "cloth",
+  "db": -19,
+  "note": "he sits up"
+ }
+]

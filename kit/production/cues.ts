@@ -30,6 +30,9 @@ export interface Cue {
   max?: number;
   /** instead of sfx/file: the music bed changes here (a name in sound.py's --music-lib, e.g. "calm", or a file) */
   music?: string;
+  /** instead of sfx/file: the ambience bed changes here — a short that cuts between an office and a battlefield
+   *  wants the room tone to change with the picture */
+  ambience?: string;
   /** free-text, ignored by sound.py, kept so a cue list reads like a spot sheet */
   note?: string;
 }
@@ -89,7 +92,7 @@ export const cueList = (cues: Cue[]): Cue[] => cues.filter((c) => c.f >= 0).sort
  */
 export const cueGaps = (cues: Cue[], total: number, fps: number, maxGap = 4): { from: number; to: number; seconds: number }[] => {
   // a change of music is not an effect; a cue with `max` covers its stretch (a ticking clock fills it)
-  const fx = cues.filter((c) => !c.music).sort((a, b) => a.f - b.f);
+  const fx = cues.filter((c) => !c.music && !c.ambience).sort((a, b) => a.f - b.f);
   const out: { from: number; to: number; seconds: number }[] = [];
   let end = 0;
   for (const f of [...fx.map((c) => c.f), total]) {
