@@ -220,12 +220,17 @@ function cigarGeo(face: Face, dx: number, dy: number, comp: number) {
 export function cigarTip(face: Face, dx: number, dy: number, comp: number): [number, number] { const q = cigarGeo(face, dx, dy, comp); return [q.bx + Math.cos(q.ang) * q.L, q.by + Math.sin(q.ang) * q.L]; }
 
 /** The face: few ink features, thin and clean (sheet §6). The canvas covers 1.05 D; dx, dy = eye slide in D; comp = compression when turning. */
-export function drawFace(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark): HTMLCanvasElement {
+/** Colours of the drawn features, for a face plate that is not light: on a dark plate the usual dark ink vanishes.
+ *  line = the strokes of line-type eyes (and the default for brow and mouth); brow, mouth = their own colour;
+ *  eyeWhite = the white of open eyes; pupil = irises, lashes. */
+export interface FaceInk { line?: string; brow?: string; mouth?: string; eyeWhite?: string; pupil?: string }
+export function drawFace(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark, ink?: FaceInk): HTMLCanvasElement {
   const N = 512, c = canvas2d(N, N), x = c.getContext("2d")!;
+  const LINE = ink?.line ?? FACE_INK, PUPIL = ink?.pupil ?? FACE_INK, WHITE = ink?.eyeWhite, BROW = ink?.brow ?? LINE, MOUTH = ink?.mouth ?? LINE;
   const k = N / 1.05; // px per D
   x.translate(N / 2, N / 2); x.scale(k, k);
   x.save(); x.beginPath(); x.ellipse(0, 0, 0.488, 0.488 * 0.93, 0, 0, Math.PI * 2); x.clip();
-  x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = FACE_INK; x.fillStyle = FACE_INK;
+  x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = LINE; x.fillStyle = LINE;
   const ey = (face.eyesY ?? 0.0) + dy, sep = 0.285 * comp, blink = Math.min(1, Math.max(0, face.blink ?? 0));
   if (mark && mark.t === "patch") { // the patch strap crosses the head
     const ex = dx + (mark.side * sep) / 2; x.lineWidth = 0.02; x.beginPath(); x.moveTo(ex - mark.side * 0.8, ey - 0.3); x.lineTo(ex + mark.side * 0.4, ey + 0.15); x.stroke();
@@ -238,7 +243,7 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     const ab = 1 - blink;
     if (m === "slashV") { slashEye(x, face, side); x.restore(); continue; }
     if (face.brows && m !== "slash") { // no brow over the slash: brow + lid + scar read as a double cross
-      x.save(); x.translate(0, -0.118 - face.brows.height); x.rotate(side * face.brows.ang);
+      x.save(); x.fillStyle = BROW; x.strokeStyle = BROW; x.translate(0, -0.118 - face.brows.height); x.rotate(side * face.brows.ang);
       penStroke(x, -0.085, 0.004, 0, -0.014, 0.085, 0.004, 0.027); x.restore();
     }
     const kind = m === "slash" ? "slash" : blink > 0.92 ? "line" : face.eyes;
@@ -254,8 +259,18 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
       penStroke(x, side * 0.085, -0.075 * ab, side * 0.005, -0.0375 * ab, -side * 0.075, 0, 0.03); penStroke(x, -side * 0.075, 0, side * 0.005, 0.0375 * ab, side * 0.085, 0.075 * ab, 0.03);
     } else if (kind === "O") {
       // wide-open eyes: tall narrow oval with a thin stroke and a big low pupil (round thick rings read as glasses)
-      x.lineWidth = 0.015; x.fillStyle = skin; x.beginPath(); x.ellipse(0, 0, 0.068, 0.098 * Math.max(ab, 0.1), 0, 0, Math.PI * 2); x.fill(); x.stroke();
-      x.fillStyle = FACE_INK; x.beginPath(); x.ellipse(0, 0.018 * ab, 0.036, 0.046 * ab, 0, 0, Math.PI * 2); x.fill();
+      const ry = 0.098 * Math.max(ab, 0.1);
+      x.lineWidth = 0.015; x.fillStyle = WHITE ?? skin; x.beginPath(); x.ellipse(0, 0, 0.068, ry, 0, 0, Math.PI * 2); x.fill(); x.stroke();
+      x.fillStyle = PUPIL; x.beginPath(); x.ellipse(0, 0.018 * ab, 0.036, 0.046 * ab, 0, 0, Math.PI * 2); x.fill();
+      if (face.lid && blink < 0.9) {
+        // an upper lid over the round eye: a straight edge `lid` of the way down; `lidSlant` > 0 drops its inner end (anger)
+        const sl = face.lidSlant ?? 0, yIn = -ry + 2 * ry * Math.min(1, Math.max(0, face.lid + sl * 0.5)), yOut = -ry + 2 * ry * Math.min(1, Math.max(0, face.lid - sl * 0.5));
+        x.save(); x.beginPath(); x.ellipse(0, 0, 0.068, ry, 0, 0, Math.PI * 2); x.clip();
+        x.fillStyle = skin; x.beginPath(); x.moveTo(-side * 0.09, -0.15); x.lineTo(side * 0.09, -0.15); x.lineTo(side * 0.09, yOut - (yIn - yOut) * 0.3); x.lineTo(-side * 0.09, yIn + (yIn - yOut) * 0.3); x.closePath(); x.fill();
+        x.lineWidth = 0.022; x.beginPath(); x.moveTo(-side * 0.09, yIn + (yIn - yOut) * 0.3); x.lineTo(side * 0.09, yOut - (yIn - yOut) * 0.3); x.stroke();
+        x.restore();
+        x.lineWidth = 0.015; x.beginPath(); x.ellipse(0, 0, 0.068, ry, 0, 0, Math.PI * 2); x.stroke();
+      }
     } else if (kind === "arc") {
       penStroke(x, -0.09, 0.035 * ab, 0, -0.105 * ab, 0.09, 0.035 * ab, 0.032);
     } else if (kind === "blank") {
@@ -265,6 +280,39 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
       // open, staring eye with a crimson ring iris and a small pupil
       x.save(); x.lineWidth = 0.016; x.fillStyle = "#fbfbf4"; x.beginPath(); x.ellipse(0, 0, 0.082, 0.07 * Math.max(ab, 0.1), 0, 0, Math.PI * 2); x.fill(); x.stroke();
       x.strokeStyle = "#E0101A"; x.lineWidth = 0.02; x.beginPath(); x.arc(0, 0, 0.036, 0, Math.PI * 2); x.stroke(); x.fillStyle = FACE_INK; x.beginPath(); x.arc(0, 0, 0.016, 0, Math.PI * 2); x.fill(); x.restore();
+    }
+    else if (kind === "lotus") {
+      // LOTUS eye: a long almond, the outer corner lifted; white, a dark iris, and an upper lid that lowers with `lid`
+      // (0 open … 1 closed). `lidSlant` > 0 drops the lid at the inner corner (anger), < 0 at the outer corner (softness,
+      // sorrow). Reads on a dark face plate as well as a light one, because the white carries the shape.
+      const lid0 = face.lid ?? 0.35, lid = Math.min(1, lid0 + (1 - lid0) * blink), slant = (face.lidSlant ?? 0) * (1 - blink), mi = face.look ?? [0, 0];
+      const A: [number, number] = [-side * 0.098, 0.01], B: [number, number] = [side * 0.1, -0.02], CT: [number, number] = [side * 0.005, -0.098], CB: [number, number] = [side * 0.015, 0.072];
+      const q = (c: [number, number], u: number): [number, number] => [(1 - u) * (1 - u) * A[0] + 2 * u * (1 - u) * c[0] + u * u * B[0], (1 - u) * (1 - u) * A[1] + 2 * u * (1 - u) * c[1] + u * u * B[1]];
+      // the lid's edge: at each point along the eye, a share a(u) of the way from the top of the almond to its bottom
+      const NL = 16, edge: [number, number][] = [];
+      for (let i = 0; i <= NL; i++) {
+        const u = i / NL, t = q(CT, u), b = q(CB, u), a = Math.min(1, Math.max(0, lid + slant * (0.5 - u) * 1.3));
+        edge.push([t[0] + a * (b[0] - t[0]), t[1] - 0.006 + a * (b[1] - t[1] + 0.006)]);
+      }
+      const almond = () => { x.beginPath(); x.moveTo(A[0], A[1]); x.quadraticCurveTo(CT[0], CT[1], B[0], B[1]); x.quadraticCurveTo(CB[0], CB[1], A[0], A[1]); x.closePath(); };
+      if (lid < 0.97) {
+        // the white, iris and highlight only where the eye is open: clipped to the almond AND to below the lid's edge
+        x.save(); almond(); x.clip();
+        x.beginPath(); x.moveTo(edge[0][0], edge[0][1]); for (const e of edge) x.lineTo(e[0], e[1]); x.lineTo(B[0] + side * 0.05, 0.2); x.lineTo(A[0] - side * 0.05, 0.2); x.closePath(); x.clip();
+        const ir = 0.05 * (face.iris ?? 1);
+        x.fillStyle = WHITE ?? "#FBF7EE"; x.fillRect(-0.2, -0.2, 0.4, 0.4);
+        x.fillStyle = PUPIL; x.beginPath(); x.arc(0.03 * mi[0], 0.004 + 0.02 * mi[1], ir, 0, Math.PI * 2); x.fill();
+        x.fillStyle = "rgba(255,255,255,0.9)"; x.beginPath(); x.arc(0.03 * mi[0] - 0.34 * ir, Math.max(-0.016 + 0.02 * mi[1], edge[NL / 2][1] + 0.016), 0.24 * ir, 0, Math.PI * 2); x.fill();   // kept below the lid
+        x.restore();
+      }
+      // the lash line along the lid's edge (thicker in the middle), flicked up at the outer corner
+      x.fillStyle = PUPIL; x.strokeStyle = PUPIL;
+      const lash = lid >= 0.97 ? Array.from({ length: NL + 1 }, (_, i) => q([CB[0], CB[1] - 0.01], i / NL)) : edge;
+      x.beginPath();
+      for (let i = 0; i <= NL; i++) { const w = 0.006 + 0.011 * Math.sin((Math.PI * i) / NL); const [px, py] = lash[i]; i === 0 ? x.moveTo(px, py - w) : x.lineTo(px, py - w); }
+      for (let i = NL; i >= 0; i--) { const w = 0.004 + 0.006 * Math.sin((Math.PI * i) / NL); const [px, py] = lash[i]; x.lineTo(px, py + w); }
+      x.closePath(); x.fill();
+      penStroke(x, B[0] - side * 0.012, B[1] - 0.002, B[0] + side * 0.012, B[1] - 0.012, B[0] + side * 0.03, B[1] - 0.03, 0.008);
     }
     else if (kind === "big") {
       // huge shiny eyes: light eyeball, sky-blue iris, big pupil and two highlights
@@ -281,6 +329,11 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
       x.lineWidth = 0.0105; for (const [px, py, a] of [[-0.018, 0.1125, 0.22], [0.02, 0.1115, -0.24]]) { x.beginPath(); x.moveTo(px - 0.019 * Math.sin(a), py - 0.019 * Math.cos(a)); x.lineTo(px + 0.019 * Math.sin(a), py + 0.019 * Math.cos(a)); x.stroke(); }
       x.restore(); }
     x.restore();
+  }
+  if (face.tear) {   // a tear on the cheek under the image-right eye
+    const tx = dx + sep / 2 + 0.03 * comp, ty = ey + 0.1, r = 0.028 * face.tear + 0.012;
+    x.save(); x.fillStyle = "#A9DBF5"; x.strokeStyle = LINE; x.lineWidth = 0.008;
+    x.beginPath(); x.moveTo(tx, ty - r * 2.2); x.quadraticCurveTo(tx + r * 1.1, ty - r * 0.2, tx, ty + r); x.quadraticCurveTo(tx - r * 1.1, ty - r * 0.2, tx, ty - r * 2.2); x.closePath(); x.fill(); x.stroke(); x.restore();
   }
   if (face.markEye && face.markEye.side && face.markEye.open >= 0.06) {   // glowing eye on a HEALTHY eye: covers the normal eye and paints the open one on top
     x.save(); x.translate(dx + (face.markEye.side * sep) / 2, ey); x.scale(comp, 1); x.fillStyle = skin; x.beginPath(); x.ellipse(0, -0.005, 0.125, 0.1, 0, 0, Math.PI * 2); x.fill(); x.fillStyle = FACE_INK; slashEye(x, face, face.markEye.side, true); x.restore();
@@ -312,27 +365,38 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     x.restore();
   }
   // mouth: slides 1.43 times as far as the eyes
-  const w0: Record<string, number> = { smirk: 0.07, line: 0.1, wavy: 0.2, teeth: 0.25, o: 0.07, laugh: 0.24, smile: 0.2, talk: 1 };
+  const w0: Record<string, number> = { smirk: 0.07, line: 0.1, wavy: 0.2, teeth: 0.25, o: 0.07, laugh: 0.24, smile: 0.2, talk: 1, frown: 0.15, shout: 0.21 };
   const w = w0[face.mouth] * (face.mouthScale ?? 1), open = face.mouthOpen ?? 1;
   x.save(); x.translate(1.43 * dx + (face.mouthX ?? 0) * comp, 0.158 + dy * 1.1); x.rotate(face.mouthTilt ?? 0); x.scale(comp, 1);
   if (mark && mark.t === "mustache") for (const sg of [-1, 1]) { // handlebar mustache: works as the nose (sheet §6)
     x.beginPath(); x.moveTo(0, -0.08); x.bezierCurveTo(sg * 0.06, -0.105, sg * 0.15, -0.06, sg * 0.2, -0.112); x.bezierCurveTo(sg * 0.19, -0.03, sg * 0.08, -0.022, 0, -0.048); x.closePath(); x.fill();
   }
-  x.fillStyle = "#5C2027"; x.lineWidth = 0.024;
-  if (face.mouth === "smirk") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0.008, 0, -0.018, w / 2, 0.01, 0.028); }
-  else if (face.mouth === "line") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0, 0, 0.003, w / 2, 0, 0.026); }
-  else if (face.mouth === "smile") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, -0.01, 0, 0.07, w / 2, -0.02, 0.026); }
+  x.fillStyle = "#5C2027"; x.strokeStyle = MOUTH; x.lineWidth = 0.024;
+  if (face.mouth === "smirk") { x.fillStyle = MOUTH; penStroke(x, -w / 2, 0.008, 0, -0.018, w / 2, 0.01, 0.028); }
+  else if (face.mouth === "line") { x.fillStyle = MOUTH; penStroke(x, -w / 2, 0, 0, 0.003, w / 2, 0, 0.026); }
+  else if (face.mouth === "smile") { x.fillStyle = MOUTH; penStroke(x, -w / 2, -0.01, 0, 0.07 * (face.mouthOpen ?? 1), w / 2, -0.02, 0.026); }
+  else if (face.mouth === "frown") { x.fillStyle = MOUTH; penStroke(x, -w / 2, 0.03, 0, -0.035, w / 2, 0.026, 0.026); }
+  else if (face.mouth === "shout") {
+    // open and pulled down at the corners (anger, a rebuke shouted): the top edge arches up, the upper teeth show
+    const cy = 0.035, depth = 0.035 + 0.1 * open;
+    const shape = () => { x.beginPath(); x.moveTo(-w / 2, cy); x.quadraticCurveTo(0, -0.04, w / 2, cy); x.quadraticCurveTo(w * 0.42, depth + 0.03, 0, depth + 0.03); x.quadraticCurveTo(-w * 0.42, depth + 0.03, -w / 2, cy); x.closePath(); };
+    shape(); x.fill(); x.save(); shape(); x.clip();
+    const d = 0.03, top = (tx: number) => { const u = tx + 0.5; return (1 - 2 * u * (1 - u)) * cy + 2 * u * (1 - u) * -0.04; };
+    x.fillStyle = WHITE ?? skin; x.beginPath(); x.moveTo(-w / 2, -0.1); x.lineTo(w / 2, -0.1); x.lineTo(w / 2, cy + d); x.quadraticCurveTo(0, -0.04 + d, -w / 2, cy + d); x.closePath(); x.fill();
+    x.lineWidth = 0.007; for (const tx of [-0.22, 0, 0.22]) { x.beginPath(); x.moveTo(tx * w, -0.05); x.lineTo(tx * w, top(tx) + d * 0.5 + 0.004); x.stroke(); }
+    x.restore(); x.lineWidth = 0.022; shape(); x.stroke();
+  }
   else if (face.mouth === "wavy") {
     x.beginPath(); x.moveTo(-w / 2, 0.01); x.bezierCurveTo(-w * 0.3, -0.05, -w * 0.15, -0.05, 0, 0); x.bezierCurveTo(w * 0.15, 0.05, w * 0.3, 0.05, w / 2, -0.01); x.stroke();
   } else if (face.mouth === "o") { x.beginPath(); x.ellipse(0, 0.01, w / 2, 0.045 * open, 0, 0, Math.PI * 2); x.fill(); x.stroke(); }
   else if (face.mouth === "talk") {
     const h = face.talk ?? { w: 0.12, h: 0 }, a = h.w / 2;
-    if (h.h < 0.015) { x.fillStyle = FACE_INK; penStroke(x, -a, 0, 0, 0.004, a, 0, 0.026); }
+    if (h.h < 0.015) { x.fillStyle = MOUTH; penStroke(x, -a, 0, 0, 0.004, a, 0, 0.026); }
     else {
       const shape = () => { x.beginPath(); if (h.round) x.ellipse(0, h.h * 0.4, a, h.h / 2, 0, 0, Math.PI * 2); else { x.moveTo(-a, 0); x.quadraticCurveTo(0, -0.014, a, 0); x.quadraticCurveTo(a * 0.85, h.h, 0, h.h); x.quadraticCurveTo(-a * 0.85, h.h, -a, 0); x.closePath(); } };
       shape(); x.fill(); x.save(); shape(); x.clip();
       if (h.tongue) { x.fillStyle = "#E69A9C"; x.beginPath(); x.ellipse(0.01, h.h * 1.02, a * 0.62, h.h * 0.42, 0, 0, Math.PI * 2); x.fill(); }
-      if (h.teeth) { x.fillStyle = skin; x.fillRect(-a, -0.03, 2 * a, 0.03 + Math.min(0.032, h.h * 0.38)); }
+      if (h.teeth) { x.fillStyle = WHITE ?? skin; x.fillRect(-a, -0.03, 2 * a, 0.03 + Math.min(0.032, h.h * 0.38)); }
       x.restore(); shape(); x.stroke();
     }
   }
@@ -342,7 +406,7 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     shape(); x.fill();
     x.save(); shape(); x.clip();
     if (face.mouth === "laugh") { x.fillStyle = "#E69A9C"; x.beginPath(); x.ellipse(w * 0.06, depth * 1.02, w * 0.3, depth * 0.42, 0, 0, Math.PI * 2); x.fill(); }
-    x.fillStyle = skin; const toothH = face.mouth === "laugh" ? 0.03 : 0.052;
+    x.fillStyle = WHITE ?? skin; const toothH = face.mouth === "laugh" ? 0.03 : 0.052;
     x.beginPath(); x.moveTo(-w / 2, -0.04); x.lineTo(w / 2, -0.05); x.lineTo(w / 2, toothH - 0.012); x.quadraticCurveTo(0, toothH + 0.022, -w / 2, toothH); x.closePath(); x.fill();
     if (face.mouth === "teeth") { x.lineWidth = 0.009; for (let i = -1; i <= 2; i++) { x.beginPath(); x.moveTo((i * w) / 5.2, -0.03); x.lineTo((i * w) / 5.2, toothH + 0.03); x.stroke(); } }
     x.restore();
@@ -404,8 +468,8 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   }
   return c;
 }
-export function faceTex(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark): THREE.Texture {
-  const t = new THREE.CanvasTexture(drawFace(face, dx, dy, comp, skin, mark));
+export function faceTex(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark, ink?: FaceInk): THREE.Texture {
+  const t = new THREE.CanvasTexture(drawFace(face, dx, dy, comp, skin, mark, ink));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 

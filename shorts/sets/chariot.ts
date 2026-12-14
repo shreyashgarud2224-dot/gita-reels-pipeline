@@ -1,12 +1,12 @@
 // SETS · CHARIOT: Krishna and Arjuna on the chariot, for reviewing their design. Three shots: the two of them, then
-// each close. A second composition swaps in the white-faced Krishna for comparison.
+// each close.
 import { keys, type ShotCam, type ShotDef } from "../../kit/production/shots";
 import type { ShortSpec } from "../../kit/production/Short";
 import { local, type Pose3, type V3 } from "../../kit/character/skeleton";
 import { blinkAt } from "../../kit/character/motion";
 import { stance } from "../../kit/production/stance";
 import { KURU, mountKurukshetra } from "../../kit/sets/kurukshetra";
-import { ARJUNA, KRISHNA, KRISHNA_WHITE, type Figure } from "../../cast/gita";
+import { ARJUNA, KRISHNA, type Figure } from "../../cast/gita";
 import { FPS, HEIGHT, WIDTH } from "./layout";
 
 const m2D = (m: number) => m / KURU.D_SCALE;
@@ -69,4 +69,3 @@ const spec = (k: Figure): ShortSpec => ({
   background: "#e9dcc4",
 });
 export const SPEC_CHARIOT = spec(KRISHNA);
-export const SPEC_CHARIOT_WHITE = spec(KRISHNA_WHITE);

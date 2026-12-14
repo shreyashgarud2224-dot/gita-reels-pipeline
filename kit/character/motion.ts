@@ -59,7 +59,7 @@ export function faceChange(a: Face, b: Face, q: number): Face {
   return {
     ...eyes, blink: Math.max(blink, eyes.blink ?? 0),
     mouth: mouth.mouth, mouthTilt: mouth.mouthTilt, mouthX: mouth.mouthX,
-    mouthScale: q < 0.68 ? 1 - 0.4 * ramp(q, 0.5, 0.68) : 0.55 + 0.45 * ramp(q, 0.68, 0.9),
+    mouthScale: q < 0.68 ? (a.mouthScale ?? 1) * (1 - 0.4 * ramp(q, 0.5, 0.68)) : (b.mouthScale ?? 1) * (0.55 + 0.45 * ramp(q, 0.68, 0.9)),
     mouthOpen: q < 0.68 ? mouth.mouthOpen : mix(0.35, mouth.mouthOpen ?? 1, ramp(q, 0.68, 0.95)),
   };
 }

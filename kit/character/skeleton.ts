@@ -8,13 +8,13 @@ export type V3 = [number, number, number];
 /** Foot: p = ankle (end of the leg stroke), heading = where the hook points (rad, 0 = +z), toe = hook pitch (rad, + = toe down). */
 export interface Foot { p: V3; heading: number; toe?: number }
 
-export type Eyes = "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big";   // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
-export type Mouth = "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk";
+export type Eyes = "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big" | "lotus";   // lotus: long almond eye, white with a dark iris, `lid` lowers the upper lid (0 open … 1 closed)   // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
+export type Mouth = "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk" | "frown" | "shout";
 /** Mouth shape while talking (sheet §6): width and height in D; teeth, tongue, round = flags. */
 export interface MouthShape { w: number; h: number; teeth?: number; tongue?: number; round?: number }
 export interface Face {
   eyes: Eyes;
-  lid?: number;        // 0..1, height of the "moon" eye's half moon
+  lid?: number;        // 0..1, height of the "moon" eye's half moon; on "lotus" and "O" eyes, how far the upper lid is down
   blink?: number;      // 0..1, blink (squashes the eye down to a line)
   mouth: Mouth;
   mouthScale?: number; // mouth width scale (in-between drawing of a change)
@@ -31,7 +31,10 @@ export interface Face {
   // eye of the "slashV" mark: open 0-1, red glow 0-1, scale = size
   cigar?: { t: number; side?: 1 | -1; ang?: number; smoke?: number; ember?: number; nose?: number; kind?: "cigar" | "cigarette"; unlit?: boolean };   // ember 0-1 = glows (a puff); nose 0-1 = smoke out of the nose
   // cigar in the corner of the mouth: t = frame (moves the smoke), ang = pitch (rad), smoke = 0-1
-  look?: [number, number];                                    // "big" eyes: pupil offset (−1..1)
+  look?: [number, number];                                    // "big" and "lotus" eyes: pupil offset (−1..1)
+  tear?: number;                                              // 0..1: a tear on the cheek under the image-right eye (size)
+  lidSlant?: number;                                          // "lotus" and "O" eyes: > 0 drops the lid at the inner corner (anger), < 0 at the outer (softness, sorrow)
+  iris?: number;                                              // "lotus" eyes: iris size (1 = normal; smaller = a hard stare)
 }
 
 export interface Pose3 {
