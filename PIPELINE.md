@@ -141,6 +141,30 @@ faster-whisper — which downloads its model from huggingface.co, so that step r
 **Mix.** `audio/sound.py` (upstream) lays the voice, the effects and an optional music bed to −14 LUFS. Until a
 sound-effect library exists, `shorts/testbed/audio/voice_only.json` is an empty cue list: voice only.
 
+## 10 · Ready-made sets — `kit/sets/office.ts`, `kit/sets/kurukshetra.ts`
+
+A Gita Reel has two halves: a hook that happens today and a payoff that often goes back to the field. One set for
+each, built so a short only has to name it: `sets: { office: mountOffice, field: mountKurukshetra }`. Each file
+exports its marks (`OFFICE`, `KURU`: where people sit or stand, where the furniture is) for staging and cameras.
+
+| set | what is in it | the bright things |
+|---|---|---|
+| `office` | room with a painted city skyline in both windows, desk buried in paper, two monitors, phone, mugs, cabinets with box files, printer, whiteboard, a clock at five to twelve, plants, a waste bin overflowing | the windows, the lit screens |
+| `field` | open plain in low golden light; a chariot with canopy and standard, four white horses; an army across the horizon (spears, shields, elephants, chariots, standards) fading into dust; a second army behind the camera for the reverse | the sky, the sun (in the reverse) |
+
+The clutter is reusable on its own: `props_modern.ts` (`officeKit`, `screenPlate`, `ceilingPanel`) and
+`props_epic.ts` (`epicKit`: chariot, horse, elephant, soldier, banner, army, litter), seeded like `props.ts`.
+`stance()` moved to `kit/production/stance.ts`, with `seated()` beside it, so any short can stand or sit someone.
+
+Each set parents its own lights and sky to its root and sets the scene's environment and fog in `update()`, so a
+short can cut between sets: before this, every mounted set's sun stayed on together.
+
+**Looking at a set while building it.** `node scripts/stills.mjs <entry> <comp> <outdir> <frames...>` renders a few
+frames with ONE bundle (~5 s a frame, against ~20 s for each `remotion still`), and
+`python3 references/measure_still.py <pngs>` measures them against the reference look. `shorts/sets/` is a silent
+gallery of both sets with stand-ins for scale (`Sets` composition). Measured over its whole render: luma mean 0.227
+(target 0.21), std 0.197 (0.18), p98 0.735 (0.80), saturation mean 0.305 (0.38), p90 0.52 (0.57).
+
 ## The full loop for one short
 
 ```

@@ -215,18 +215,45 @@ export const windowLight = (
 export const skyPlate = (
   parent: THREE.Object3D,
   win: { pos: [number, number, number]; normal: [number, number, number]; w: number; h: number },
-  o: { top?: string; bottom?: string; brightness?: number; inset?: number } = {},
+  o: {
+    top?: string; bottom?: string; brightness?: number; inset?: number;
+    /** a city outside: two bands of towers, the far one paler, a few windows lit. Seeded, so it never changes. */
+    skyline?: { seed: number; far?: string; near?: string; lit?: string; height?: number };
+  } = {},
 ) => {
   const c = document.createElement("canvas");
-  c.width = 8;
-  c.height = 128;
+  const sk = o.skyline;
+  const CW = sk ? 256 : 8, CH = sk ? Math.max(64, Math.round((256 * win.h) / win.w)) : 128;
+  c.width = CW;
+  c.height = CH;
   const g = c.getContext("2d")!;
-  const grad = g.createLinearGradient(0, 0, 0, 128);
+  const grad = g.createLinearGradient(0, 0, 0, CH);
   grad.addColorStop(0, o.top ?? "#7FB6F0");
   grad.addColorStop(0.62, o.bottom ?? "#DCEBFA");
   grad.addColorStop(1, "#F2F0E2");
   g.fillStyle = grad;
-  g.fillRect(0, 0, 8, 128);
+  g.fillRect(0, 0, CW, CH);
+  if (sk) {
+    // deterministic, like everything else in a set
+    let s0 = (sk.seed | 0) * 1664525 + 1013904223;
+    const r = () => { s0 = (s0 * 1664525 + 1013904223) | 0; return ((s0 >>> 8) & 0xffffff) / 0x1000000; };
+    const top = sk.height ?? 0.55;
+    const band = (color: string, hMin: number, hMax: number, lit: number) => {
+      let x = -10;
+      while (x < CW) {
+        const w = 18 + 34 * r(), h = CH * (hMin + (hMax - hMin) * r());
+        g.fillStyle = color;
+        g.fillRect(x, CH - h, w, h);
+        if (r() < 0.3) g.fillRect(x + w * 0.4, CH - h - 8, 3, 8);          // an aerial
+        g.fillStyle = sk.lit ?? "#F4F1E6";
+        for (let yy = CH - h + 6; yy < CH - 4; yy += 7)
+          for (let xx = x + 4; xx < x + w - 4; xx += 6) if (r() < lit) g.fillRect(xx, yy, 3, 4);
+        x += w + 2 + 6 * r();
+      }
+    };
+    band(sk.far ?? "#A9BCCD", top * 0.55, top, 0.12);
+    band(sk.near ?? "#7F93A8", top * 0.25, top * 0.7, 0.22);
+  }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
 
