@@ -24,7 +24,10 @@
     "fetch-voice": "bash scripts/fetch_voice.sh",
     "voice:testbed": "python3 audio/tts_voice.py --model voices/en_US-norman-medium/en_US-norman-medium.onnx --script shorts/testbed/script.txt --wav shorts/testbed/voice/voice.wav --words shorts/testbed/voice/words.json",
     "voice:testbed:ksp": "python3 audio/tts_voice.py --model voices/en_US-arctic-medium/en_US-arctic-medium.onnx --speaker ksp --script shorts/testbed/script.txt --wav shorts/testbed/voice/voice.wav --words shorts/testbed/voice/words.json",
-    "mix:testbed": "python3 audio/take_check.py shorts/testbed/voice/voice.wav shorts/testbed/voice/words.json && python3 audio/sound.py --voice shorts/testbed/voice/voice.wav --cues shorts/testbed/audio/voice_only.json --out out/testbed_mix.wav && ffmpeg -y -v error -i out/testbed.mp4 -i out/testbed_mix.wav -filter_complex \"[1:a]apad[a]\" -map 0:v -map \"[a]\" -c:v copy -c:a aac -b:a 192k -shortest out/testbed_sound.mp4 && echo wrote out/testbed_sound.mp4"
+    "sounds": "python3 audio/make_sounds.py sounds",
+    "sounds:sampler": "python3 audio/make_sounds.py sounds --sampler",
+    "mix:testbed": "python3 audio/take_check.py shorts/testbed/voice/voice.wav shorts/testbed/voice/words.json && npm run -s cues:testbed && python3 audio/sound.py --voice shorts/testbed/voice/voice.wav --cues shorts/testbed/audio/cues.json --sfx-lib sounds/library --music-lib sounds/music --ambience sounds/library/ambience/room_tone.wav --out out/testbed_mix.wav && ffmpeg -y -v error -i out/testbed.mp4 -i out/testbed_mix.wav -filter_complex \"[1:a]apad[a]\" -map 0:v -map \"[a]\" -c:v copy -c:a aac -b:a 192k -shortest out/testbed_sound.mp4 && echo wrote out/testbed_sound.mp4",
+    "mix:testbed:voice": "python3 audio/take_check.py shorts/testbed/voice/voice.wav shorts/testbed/voice/words.json && python3 audio/sound.py --voice shorts/testbed/voice/voice.wav --cues shorts/testbed/audio/voice_only.json --out out/testbed_mix.wav && ffmpeg -y -v error -i out/testbed.mp4 -i out/testbed_mix.wav -filter_complex \"[1:a]apad[a]\" -map 0:v -map \"[a]\" -c:v copy -c:a aac -b:a 192k -shortest out/testbed_sound.mp4 && echo wrote out/testbed_sound.mp4"
   },
   "dependencies": {
     "@react-three/fiber": "8.17.10",

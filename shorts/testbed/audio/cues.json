@@ -1,13 +1,25 @@
 [
  {
-  "f": 181,
+  "f": 0,
+  "music": "tension",
+  "note": "the hook"
+ },
+ {
+  "f": 0,
+  "sfx": "clock ticking loop",
+  "db": -21,
+  "max": 5.9,
+  "note": "time running out"
+ },
+ {
+  "f": 177,
   "sfx": "cloth",
   "db": -18,
   "note": "he sinks over the page"
  },
  {
-  "f": 202,
-  "sfx": "footsteps",
+  "f": 208,
+  "sfx": "step floor",
   "db": -17,
   "pan": 0.22,
   "seed": 0,
@@ -15,8 +27,8 @@
   "note": "step 1/5"
  },
  {
-  "f": 213,
-  "sfx": "footsteps",
+  "f": 219,
+  "sfx": "step floor",
   "db": -17,
   "pan": -0.22,
   "seed": 1,
@@ -24,8 +36,8 @@
   "note": "step 2/5"
  },
  {
-  "f": 223,
-  "sfx": "footsteps",
+  "f": 229,
+  "sfx": "step floor",
   "db": -17,
   "pan": 0.22,
   "seed": 2,
@@ -33,8 +45,8 @@
   "note": "step 3/5"
  },
  {
-  "f": 234,
-  "sfx": "footsteps",
+  "f": 240,
+  "sfx": "step floor",
   "db": -17,
   "pan": -0.22,
   "seed": 3,
@@ -42,8 +54,8 @@
   "note": "step 4/5"
  },
  {
-  "f": 244,
-  "sfx": "footsteps",
+  "f": 250,
+  "sfx": "step floor",
   "db": -17,
   "pan": 0.22,
   "seed": 4,
@@ -51,19 +63,30 @@
   "note": "step 5/5"
  },
  {
-  "f": 438,
-  "sfx": "page",
+  "f": 341,
+  "music": "calm",
+  "note": "the turn: \"You see, …\""
+ },
+ {
+  "f": 341,
+  "sfx": "shimmer",
+  "db": -17,
+  "note": "a lift under the turn"
+ },
+ {
+  "f": 455,
+  "sfx": "page flick",
   "db": -15,
   "note": "he looks up"
  },
  {
-  "f": 529,
+  "f": 547,
   "sfx": "whoosh soft",
   "db": -11,
   "note": "dip"
  },
  {
-  "f": 540,
+  "f": 558,
   "sfx": "page turn",
   "db": -13,
   "note": "he reads one line"

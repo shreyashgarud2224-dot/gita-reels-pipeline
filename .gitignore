@@ -9,3 +9,5 @@ __pycache__/
 voices/
 # generated narration: rebuilt from the script by `npm run voice:<short>`
 shorts/*/voice/*.wav
+# our sound library: rebuilt from code by `npm run sounds` (seeded, so identical every time), never committed
+sounds/

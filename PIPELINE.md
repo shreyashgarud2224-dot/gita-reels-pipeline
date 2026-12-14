@@ -138,8 +138,9 @@ mark changes, keep the authors' names) attach to the voice files; keep `voices/e
 **Recorded.** `audio/voice_prep.py` (upstream) levels and tightens a real take, then gets word timings from
 faster-whisper — which downloads its model from huggingface.co, so that step runs on your own machine.
 
-**Mix.** `audio/sound.py` (upstream) lays the voice, the effects and an optional music bed to −14 LUFS. Until a
-sound-effect library exists, `shorts/testbed/audio/voice_only.json` is an empty cue list: voice only.
+**Mix.** `audio/sound.py` (upstream) lays the voice, the effects, the music and a room's ambience to −14 LUFS /
+−1 dBTP, from the short's `cues.json` and our own library (section 11). `npm run mix:testbed:voice` still mixes the
+voice alone (`voice_only.json`, an empty cue list).
 
 ## 10 · Ready-made sets — `kit/sets/office.ts`, `kit/sets/kurukshetra.ts`
 
@@ -164,6 +165,43 @@ frames with ONE bundle (~5 s a frame, against ~20 s for each `remotion still`), 
 `python3 references/measure_still.py <pngs>` measures them against the reference look. `shorts/sets/` is a silent
 gallery of both sets with stand-ins for scale (`Sets` composition). Measured over its whole render: luma mean 0.227
 (target 0.21), std 0.197 (0.18), p98 0.735 (0.80), saturation mean 0.305 (0.38), p90 0.52 (0.57).
+
+## 11 · Our own sounds — `audio/synth.py`, `audio/make_sounds.py`
+
+Every effect, ambience and music bed is made from code: modal synthesis (a sum of decaying partials) for anything
+struck — wood, steel, bells, drums; noise shaped in the STFT domain for anything airy — whooshes, cloth, paper, wind,
+steam; additive partials with a moving emphasis for the tanpura's buzzing bloom and the conch. **Nothing is
+downloaded, so nothing carries anyone else's licence**, and every sound is seeded: the same name and seed give the
+same samples, so the folder is never committed.
+
+```
+npm run sounds            # → sounds/library/<group>/<name>.wav + index.json, sounds/music/<bed>.wav (~15 s)
+npm run sounds:sampler    # the same, plus sounds/sampler.wav: every sound in a row, sampler.txt lists the times
+```
+
+| group | sounds (each in 2-6 takes) |
+| --- | --- |
+| footsteps | `step_floor` (indoor), `step_dirt` (ground) |
+| whoosh | `whoosh`, `whoosh_fast`, `whoosh_soft` (for a dip), `riser` |
+| impact | `thud`, `boom`, `hit_wood`, `table_slam` |
+| cloth / paper / clock | `cloth`; `page_turn`, `page_flick`; `tick`, `clock_ticking_loop` |
+| kitchen / phone / ui | `cooker_whistle`, `clink`, `sizzle`; `phone_buzz`, `notification`, `keyboard`; `pop`, `click` |
+| battle / divine | `conch`, `war_drum`, `metal_clash`; `temple_bell`, `shimmer` |
+| ambience | `room_tone`, `office`, `home_kitchen`, `battlefield`, `night_crickets` (24 s, loop seamlessly) |
+| music | `tension` (the hook: drone with a flat Re, heartbeat), `calm` (the answer: tanpura on C#, warm pad), `tanpura` alone, `rise` (12 s into the answer, ends on a bell) |
+
+A cue names a sound by words that must all appear in its group + name: `"step floor"`, `"whoosh soft"`,
+`"page flick"`. Pass `seed` to pick another take (stepCues already does, per step).
+
+**The music follows the story.** A cue `{ f: BEATS.turn, music: "calm" }` changes the bed on that frame: the new
+bed's first note lands on it while the old one fades out over 1.5 s (`--music-xf`). `--music FILE@WHEN` does the
+same from the command line. The testbed's hook sits on `tension` and turns to `calm` on "You see, …".
+
+Built for a phone speaker, which plays almost nothing under ~150 Hz: the thud, boom, war drum and the tension
+bed's heartbeat each have a knock in the mids, not only a sub; ambiences are high-passed at 70-80 Hz. Every struck
+sound ends inside a fade (a partial still ringing when its buffer ran out clicked). The testbed mix measures
+−14.0 LUFS, −1.2 dBTP, music ~20 LU under the voice after ducking. `sound.py` now measures a gap from the end of an
+effect, so a ticking clock fills its stretch.
 
 ## The full loop for one short
 

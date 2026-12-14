@@ -28,6 +28,8 @@ export interface Cue {
   seed?: number;
   rate?: number;
   max?: number;
+  /** instead of sfx/file: the music bed changes here (a name in sound.py's --music-lib, e.g. "calm", or a file) */
+  music?: string;
   /** free-text, ignored by sound.py, kept so a cue list reads like a spot sheet */
   note?: string;
 }
@@ -86,11 +88,15 @@ export const cueList = (cues: Cue[]): Cue[] => cues.filter((c) => c.f >= 0).sort
  * picture reads as a dropout. This reports those gaps before you mix, so they can be filled from the shot list.
  */
 export const cueGaps = (cues: Cue[], total: number, fps: number, maxGap = 4): { from: number; to: number; seconds: number }[] => {
-  const fs = [0, ...cues.map((c) => c.f), total];
+  // a change of music is not an effect; a cue with `max` covers its stretch (a ticking clock fills it)
+  const fx = cues.filter((c) => !c.music).sort((a, b) => a.f - b.f);
   const out: { from: number; to: number; seconds: number }[] = [];
-  for (let i = 1; i < fs.length; i++) {
-    const g = (fs[i] - fs[i - 1]) / fps;
-    if (g > maxGap) out.push({ from: fs[i - 1], to: fs[i], seconds: Math.round(g * 10) / 10 });
+  let end = 0;
+  for (const f of [...fx.map((c) => c.f), total]) {
+    const g = (f - end) / fps;
+    if (g > maxGap) out.push({ from: end, to: f, seconds: Math.round(g * 10) / 10 });
+    const c = fx.find((x) => x.f === f);
+    end = Math.max(end, f, c?.max ? f + Math.round(c.max * fps) : f);
   }
   return out;
 };
