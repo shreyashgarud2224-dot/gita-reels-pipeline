@@ -144,11 +144,12 @@ const headInkWidth = (a: number, s: number) => {
 /** The jaw: below the cheekbones the face narrows and drops, so the jaw lines run longer and straighter and the chin
  *  ends ROUNDED (the bottom cap is moved down and narrowed as a whole — stretching it would make a point).
  *  (x, y, z) on the unit head (y: −1 chin … 1 crown) → the same point on the shaped head. */
+const JAW_DROP = 0.12;
 const jawAt = (x: number, y: number, z: number, jaw: number): [number, number, number] => {
   if (!jaw) return [x, y, z];
   const lo = Math.max(0, -y), t = Math.min(1, Math.max(0, (lo - 0.12) / 0.6)), s = t * t * (3 - 2 * t);
   const cheek = 1 + 0.04 * jaw * Math.max(0, 1 - Math.abs(y + 0.05) * 3);   // a touch of width at the cheekbones
-  return [x * cheek * (1 - 0.3 * jaw * s), y - 0.24 * jaw * s, z * (1 - 0.15 * jaw * s)];
+  return [x * cheek * (1 - 0.3 * jaw * s), y - JAW_DROP * jaw * s, z * (1 - 0.15 * jaw * s)];
 };
 /** Head skin: a ball with the irregular shape, facing the camera. */
 function skinGeo(s: number, jaw = 0): THREE.BufferGeometry {

@@ -25,7 +25,7 @@ export const KRISHNA_INK: FaceInk = {
   // his own cut (Shreyash, 2026-12-14: features were too close together with too much empty face around them;
   // make him handsome, with sharp features): wider-set, larger eyes, tapered angular brows, a nose, the mouth lower
   // and defined, on a longer face with a jaw (KRISHNA.style.jaw)
-  sep: 0.36, eye: 1.2, eyeY: 0.005, mouthY: 0.275, mouthW: 1.05,
+  sep: 0.36, eye: 1.2, eyeY: 0.005, mouthY: 0.25, mouthW: 1.05,
   browShape: "sharp", browLen: 1.1, nose: "#4D5B86", lips: "#B97670",
   tilak: { color: "#EFE3C6", center: "#C8323C" },   // the Vaishnava tilak: sandal-paste U with a red line
 };
@@ -46,7 +46,7 @@ export const KRISHNA: Figure = {
     skin: KRISHNA_SKIN,
     skinShade: [0.93, 0.94, 0.98],
     faceInk: KRISHNA_INK,
-    jaw: 0.75,
+    jaw: 0.6,
     width: 1.0,
     clothes: [
       { t: "plain", color: "#D9B455" },                                          // yellow silk
