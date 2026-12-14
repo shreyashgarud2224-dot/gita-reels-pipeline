@@ -21,7 +21,16 @@ if [[ "$HF_ONLY" == *" $name "* ]]; then
   # lang/region/speaker/quality path on the official repository
   IFS=- read -r loc spk q <<<"$name"; lang="${loc%%_*}"
   base="https://huggingface.co/rhasspy/piper-voices/resolve/main/$lang/$loc/$spk/$q"
-  for f in "$name.onnx" "$name.onnx.json" MODEL_CARD; do curl -fL --retry 3 -o "$dir/$f" "$base/$f"; done
+  for f in "$name.onnx" "$name.onnx.json" MODEL_CARD; do
+    if ! curl -fL --retry 3 -o "$dir/$f" "$base/$f"; then
+      rm -rf "$dir"
+      echo "Could not reach huggingface.co (blocked here?). Download these two by hand and put them in $dir/:" >&2
+      echo "  $base/$name.onnx" >&2
+      echo "  $base/$name.onnx.json" >&2
+      echo "Then check it is the retrain, not an old copy: references/VOICES.md, 'Telling a retrain from an old build'." >&2
+      exit 1
+    fi
+  done
 else
   if [[ "$CLEAR_ANY_COPY" != *" $name "* ]]; then
     echo "WARNING: $name is not on the clear list in references/VOICES.md — fetching for TESTING ONLY." >&2

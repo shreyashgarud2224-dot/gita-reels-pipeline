@@ -1,333 +1,333 @@
 {
  "draft": false,
  "source": "piper",
- "voice": "en_US-norman-medium.onnx",
+ "voice": "en_US-arctic-medium.onnx",
  "pace": null,
  "steady": false,
- "speaker": null,
- "wav_sha1": "0a19924e42178572af2cd37498afedce5f55020e",
- "wps": 3.12,
- "duration": 21.012,
+ "speaker": "ksp",
+ "wav_sha1": "3a3a61e8dc764ee66c775286f12e56e3d3ce2751",
+ "wps": 2.93,
+ "duration": 22.452,
  "words": [
   {
    "word": "He",
-   "start": 0.123,
-   "end": 0.251
+   "start": 0.158,
+   "end": 0.379
   },
   {
    "word": "stared",
-   "start": 0.321,
-   "end": 0.576
+   "start": 0.425,
+   "end": 0.715
   },
   {
    "word": "at",
-   "start": 0.646,
-   "end": 0.704
+   "start": 0.75,
+   "end": 0.831
   },
   {
    "word": "the",
-   "start": 0.739,
-   "end": 0.785
+   "start": 0.878,
+   "end": 0.959
   },
   {
    "word": "same",
-   "start": 0.866,
-   "end": 1.098
+   "start": 0.994,
+   "end": 1.249
   },
   {
    "word": "page",
-   "start": 1.122,
-   "end": 1.377
+   "start": 1.342,
+   "end": 1.609
   },
   {
    "word": "for",
-   "start": 1.4,
-   "end": 1.505
+   "start": 1.633,
+   "end": 1.818
   },
   {
    "word": "three",
-   "start": 1.563,
-   "end": 1.807
+   "start": 1.888,
+   "end": 2.05
   },
   {
    "word": "hours.",
-   "start": 1.865,
-   "end": 2.422
+   "start": 2.085,
+   "end": 2.457
   },
   {
    "word": "Every",
-   "start": 2.939,
-   "end": 3.148
+   "start": 3.148,
+   "end": 3.555
   },
   {
    "word": "morning",
-   "start": 3.206,
-   "end": 3.485
+   "start": 3.59,
+   "end": 3.996
   },
   {
    "word": "he",
-   "start": 3.52,
-   "end": 3.613
+   "start": 4.042,
+   "end": 4.193
   },
   {
    "word": "sat",
-   "start": 3.659,
-   "end": 3.857
+   "start": 4.24,
+   "end": 4.472
   },
   {
    "word": "down",
-   "start": 3.926,
-   "end": 4.158
+   "start": 4.507,
+   "end": 4.669
   },
   {
    "word": "to",
-   "start": 4.182,
-   "end": 4.275
+   "start": 4.727,
+   "end": 4.797
   },
   {
    "word": "study,",
-   "start": 4.321,
-   "end": 4.646
+   "start": 4.82,
+   "end": 5.122
   },
   {
    "word": "and",
-   "start": 4.983,
-   "end": 5.157
+   "start": 5.25,
+   "end": 5.401
   },
   {
    "word": "every",
-   "start": 5.192,
-   "end": 5.424
+   "start": 5.424,
+   "end": 5.668
   },
   {
    "word": "morning",
-   "start": 5.505,
-   "end": 5.784
+   "start": 5.714,
+   "end": 6.062
   },
   {
    "word": "the",
-   "start": 5.819,
-   "end": 5.888
+   "start": 6.086,
+   "end": 6.179
   },
   {
    "word": "page",
-   "start": 5.912,
-   "end": 6.155
+   "start": 6.248,
+   "end": 6.492
   },
   {
    "word": "won.",
-   "start": 6.202,
-   "end": 6.504
+   "start": 6.538,
+   "end": 6.817
   },
   {
    "word": "His",
-   "start": 6.928,
-   "end": 7.056
+   "start": 7.369,
+   "end": 7.567
   },
   {
    "word": "friend",
-   "start": 7.079,
-   "end": 7.334
+   "start": 7.613,
+   "end": 7.903
   },
   {
    "word": "asked",
-   "start": 7.381,
-   "end": 7.613
+   "start": 7.95,
+   "end": 8.194
   },
   {
    "word": "him",
-   "start": 7.648,
-   "end": 7.741
-  },
-  {
-   "word": "what",
-   "start": 7.776,
-   "end": 7.88
-  },
-  {
-   "word": "the",
-   "start": 7.903,
-   "end": 7.996
-  },
-  {
-   "word": "problem",
-   "start": 8.019,
+   "start": 8.24,
    "end": 8.391
   },
   {
-   "word": "was.",
-   "start": 8.437,
-   "end": 8.681
-  },
-  {
-   "word": "He",
-   "start": 9.152,
-   "end": 9.257
-  },
-  {
-   "word": "said",
-   "start": 9.28,
-   "end": 9.489
-  },
-  {
-   "word": "he",
-   "start": 9.512,
-   "end": 9.582
-  },
-  {
-   "word": "was",
-   "start": 9.617,
-   "end": 9.733
-  },
-  {
-   "word": "waiting",
-   "start": 9.814,
-   "end": 10.139
-  },
-  {
-   "word": "to",
-   "start": 10.162,
-   "end": 10.243
-  },
-  {
-   "word": "feel",
-   "start": 10.29,
-   "end": 10.487
-  },
-  {
-   "word": "ready.",
-   "start": 10.534,
-   "end": 10.836
-  },
-  {
-   "word": "You",
-   "start": 11.376,
-   "end": 11.527
-  },
-  {
-   "word": "see,",
-   "start": 11.574,
-   "end": 11.875
-  },
-  {
-   "word": "nobody",
-   "start": 12.27,
-   "end": 12.7
-  },
-  {
-   "word": "feels",
-   "start": 12.769,
-   "end": 13.036
-  },
-  {
-   "word": "ready",
-   "start": 13.094,
-   "end": 13.28
-  },
-  {
-   "word": "before",
-   "start": 13.327,
-   "end": 13.57
-  },
-  {
-   "word": "they",
-   "start": 13.594,
-   "end": 13.733
-  },
-  {
-   "word": "start.",
-   "start": 13.791,
-   "end": 14.221
-  },
-  {
-   "word": "The",
-   "start": 14.726,
-   "end": 14.796
-  },
-  {
-   "word": "feeling",
-   "start": 14.842,
-   "end": 15.11
-  },
-  {
-   "word": "arrives",
-   "start": 15.156,
-   "end": 15.62
-  },
-  {
-   "word": "after",
-   "start": 15.644,
-   "end": 15.818
+   "word": "what",
+   "start": 8.449,
+   "end": 8.646
   },
   {
    "word": "the",
-   "start": 15.864,
-   "end": 15.934
+   "start": 8.693,
+   "end": 8.762
   },
   {
-   "word": "first",
-   "start": 15.957,
-   "end": 16.189
+   "word": "problem",
+   "start": 8.786,
+   "end": 9.215
   },
   {
-   "word": "page,",
-   "start": 16.236,
-   "end": 16.654
+   "word": "was.",
+   "start": 9.262,
+   "end": 9.587
   },
   {
-   "word": "never",
-   "start": 17.002,
-   "end": 17.269
+   "word": "He",
+   "start": 10.127,
+   "end": 10.36
   },
   {
-   "word": "before",
-   "start": 17.327,
-   "end": 17.652
-  },
-  {
-   "word": "it.",
-   "start": 17.687,
-   "end": 17.803
-  },
-  {
-   "word": "So",
-   "start": 18.274,
-   "end": 18.437
+   "word": "said",
+   "start": 10.418,
+   "end": 10.685
   },
   {
    "word": "he",
-   "start": 18.46,
-   "end": 18.541
+   "start": 10.743,
+   "end": 10.836
+  },
+  {
+   "word": "was",
+   "start": 10.859,
+   "end": 11.021
+  },
+  {
+   "word": "waiting",
+   "start": 11.056,
+   "end": 11.358
+  },
+  {
+   "word": "to",
+   "start": 11.428,
+   "end": 11.544
+  },
+  {
+   "word": "feel",
+   "start": 11.59,
+   "end": 11.857
+  },
+  {
+   "word": "ready.",
+   "start": 11.88,
+   "end": 12.136
+  },
+  {
+   "word": "You",
+   "start": 12.735,
+   "end": 12.967
+  },
+  {
+   "word": "see,",
+   "start": 13.025,
+   "end": 13.292
+  },
+  {
+   "word": "nobody",
+   "start": 13.361,
+   "end": 13.791
+  },
+  {
+   "word": "feels",
+   "start": 13.838,
+   "end": 14.221
+  },
+  {
+   "word": "ready",
+   "start": 14.244,
+   "end": 14.43
+  },
+  {
+   "word": "before",
+   "start": 14.476,
+   "end": 14.848
+  },
+  {
+   "word": "they",
+   "start": 14.894,
+   "end": 14.999
+  },
+  {
+   "word": "start.",
+   "start": 15.045,
+   "end": 15.486
+  },
+  {
+   "word": "The",
+   "start": 15.969,
+   "end": 16.12
+  },
+  {
+   "word": "feeling",
+   "start": 16.178,
+   "end": 16.572
+  },
+  {
+   "word": "arrives",
+   "start": 16.665,
+   "end": 17.095
+  },
+  {
+   "word": "after",
+   "start": 17.118,
+   "end": 17.35
+  },
+  {
+   "word": "the",
+   "start": 17.397,
+   "end": 17.501
+  },
+  {
+   "word": "first",
+   "start": 17.548,
+   "end": 17.815
+  },
+  {
+   "word": "page,",
+   "start": 17.873,
+   "end": 18.221
+  },
+  {
+   "word": "never",
+   "start": 18.279,
+   "end": 18.523
+  },
+  {
+   "word": "before",
+   "start": 18.604,
+   "end": 18.929
+  },
+  {
+   "word": "it.",
+   "start": 18.964,
+   "end": 19.138
+  },
+  {
+   "word": "So",
+   "start": 19.69,
+   "end": 19.899
+  },
+  {
+   "word": "he",
+   "start": 19.934,
+   "end": 20.039
   },
   {
    "word": "stopped",
-   "start": 18.587,
-   "end": 18.878
+   "start": 20.097,
+   "end": 20.445
   },
   {
    "word": "waiting,",
-   "start": 18.971,
-   "end": 19.412
+   "start": 20.491,
+   "end": 20.828
   },
   {
    "word": "and",
-   "start": 19.505,
-   "end": 19.737
+   "start": 20.909,
+   "end": 21.084
   },
   {
    "word": "read",
-   "start": 19.853,
-   "end": 20.015
+   "start": 21.107,
+   "end": 21.304
   },
   {
    "word": "one",
-   "start": 20.062,
-   "end": 20.282
+   "start": 21.339,
+   "end": 21.536
   },
   {
    "word": "line.",
-   "start": 20.306,
-   "end": 20.642
+   "start": 21.618,
+   "end": 22.012
   }
  ]
 }

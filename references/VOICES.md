@@ -45,6 +45,20 @@ so any copy is the clean one.
 **`ksp` is a male Indian-English speaker** (the CMU ARCTIC README: "KSP, a male Indian English speaker").
 VCTK also has Indian-English speakers; confirm their ids from the corpus speaker list before using one.
 
+**Telling a retrain from an old build.** Where huggingface.co is blocked (the cloud container), download the
+`.onnx` and `.onnx.json` by hand from the voice's huggingface.co folder and put them in `voices/<name>/`. Then
+check you got the retrain, not a mirror copy. For `en_US-arctic-medium` (checked 2026-12-14):
+
+| | Nov 2026 retrain (clean) | 2023 build (lessac base) |
+|---|---|---|
+| `.onnx` SHA-1 | `7eea9d2c…` | `2ce445ef…` |
+| exported with | PyTorch 2.7.0 | PyTorch 2.0.0 |
+| `.onnx.json` `piper_version` | 1.5.0, has vowel clusters | 1.0.0, none |
+| `.onnx.json` `inference` | noise_scale 0.5, noise_w 0.333 | noise_scale 0.667, noise_w 0.8 |
+
+The speaker list is identical in both (ksp = 3), so it does not tell them apart. The lineage itself is stated
+only in the MODEL_CARD on huggingface.co, not inside the model file.
+
 ## C · Unclear — avoid until resolved
 
 | voice | why |

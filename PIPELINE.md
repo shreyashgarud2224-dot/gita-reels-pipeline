@@ -129,6 +129,11 @@ is the licence of the voice's recordings AND the voice it was fine-tuned from. S
 Eight more, including `arctic` speaker `ksp` (Indian English), are clear only in the November 2026 retrain on
 huggingface.co. `ryan` and `lessac`, used in the first voice test, are not cleared for commercial use.
 
+For ksp: put the retrained `en_US-arctic-medium.onnx` + `.onnx.json` in `voices/en_US-arctic-medium/` (download
+them by hand where huggingface.co is blocked, then check the build — VOICES.md says how), and run
+`npm run voice:testbed:ksp` instead of `voice:testbed`. The CMU licence's conditions (keep the copyright notice,
+mark changes, keep the authors' names) attach to the voice files; keep `voices/en_US-arctic-medium/MODEL_CARD` with them.
+
 **Recorded.** `audio/voice_prep.py` (upstream) levels and tightens a real take, then gets word timings from
 faster-whisper — which downloads its model from huggingface.co, so that step runs on your own machine.
 
