@@ -135,6 +135,30 @@ them by hand where huggingface.co is blocked, then check the build — VOICES.md
 `npm run voice:testbed:ksp` instead of `voice:testbed`. The CMU licence's conditions (keep the copyright notice,
 mark changes, keep the authors' names) attach to the voice files; keep `voices/en_US-arctic-medium/MODEL_CARD` with them.
 
+**A voice from outside the pipeline — `audio/voice_import.py`.** Piper gives word timings free; Chatterbox, most
+diffusion TTS and a human in a room give none. This brings such a take in: it resamples to 48 kHz, lays one gain
+to −18 LUFS with the peak under −1 dBTP, splits the take into its lines, times the words, and writes words.json
+with the WAV's SHA-1 so `take_check.py` still pairs them.
+
+**The script stays the truth.** The transcriber only says WHEN a word was spoken, never WHAT it was: every word
+in words.json is a word you wrote, spelled as you wrote it, so `say("Arjuna")` keeps working even when the model
+hears "Arjun". Words it missed are timed by syllables across the gap their matched neighbours leave, and the run
+reports how many words were timed by the model rather than guessed.
+
+A take built by concatenation splits exactly: `narrate.py` pads between lines with digital silence, so the joins
+are found to the sample — but it pads after the LAST line too, and that tail gap is exactly as long as the real
+joins, so silence touching either end of the take is never counted as a join. A line may name its speaker
+(`NARRATOR:`, `ARJUNA:`); the name is not spoken, and each line's role and times are kept under `"lines"`.
+
+```
+python audio/voice_import.py take.wav --script script.txt \
+    --wav shorts/<n>/voice/voice.wav --words shorts/<n>/voice/words.json
+# --timing even spreads each line's words by syllable count: no model, rough, enough to block out an edit
+```
+
+`--timing whisper` (the default) needs `pip install faster-whisper`, whose model comes from huggingface.co — so
+that step runs on your own machine, not in the cloud container.
+
 **Recorded.** `audio/voice_prep.py` (upstream) levels and tightens a real take, then gets word timings from
 faster-whisper — which downloads its model from huggingface.co, so that step runs on your own machine.
 
