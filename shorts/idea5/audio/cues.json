@@ -64,24 +64,63 @@
   "note": "Krishna gave it to HIM"
  },
  {
-  "f": 450,
-  "sfx": "war drum",
-  "db": -23,
+  "f": 422,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 426,
+  "ambience": "night_crickets",
+  "note": "the grove: crickets and a breath of wind (no dawn-birds bed in the library yet)"
+ },
+ {
+  "f": 432,
+  "sfx": "temple bell",
+  "db": -24,
   "seed": 2,
-  "note": "far off, behind the lines"
+  "note": "far off: the grove is a holy place"
  },
  {
   "f": 540,
   "sfx": "cloth",
   "db": -22,
   "seed": 2,
-  "note": "he shifts his weight"
+  "note": "Hanuman's hand settles at his chest"
  },
  {
-  "f": 601,
+  "f": 593,
+  "sfx": "whoosh soft",
+  "db": -11,
+  "note": "dip"
+ },
+ {
+  "f": 597,
+  "ambience": "home_kitchen",
+  "note": "the home: the fan, the fridge, traffic far off"
+ },
+ {
+  "f": 607,
+  "sfx": "phone buzz",
+  "db": -20,
+  "note": "the family man's phone, on the table"
+ },
+ {
+  "f": 631,
+  "sfx": "clink",
+  "db": -23,
+  "note": "a steel tumbler set down"
+ },
+ {
+  "f": 647,
+  "ambience": "battlefield",
+  "note": "the crisis, on the field"
+ },
+ {
+  "f": 649,
   "sfx": "thud",
   "db": -17,
-  "note": "the crisis lands"
+  "note": "the crisis lands, on Arjuna's face"
  },
  {
   "f": 704,
@@ -123,6 +162,20 @@
   "db": -22,
   "seed": 4,
   "note": "Arjuna straightens up"
+ },
+ {
+  "f": 1017,
+  "sfx": "conch",
+  "db": -19,
+  "seed": 1,
+  "note": "a kingdom"
+ },
+ {
+  "f": 1041,
+  "sfx": "war drum",
+  "db": -16,
+  "seed": 2,
+  "note": "and a war"
  },
  {
   "f": 1086,

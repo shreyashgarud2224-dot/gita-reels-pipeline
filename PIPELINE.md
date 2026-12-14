@@ -280,29 +280,38 @@ the office tone and the battlefield wind swap on the cut: `{ f, ambience: "battl
 like that is looked up in `--ambience-lib`, which defaults to `<--sfx-lib>/ambience` — not in `--music-lib`, where it
 used to look, which made every room change stop the mix with `file not found: sounds/music/office.wav`.
 
-## 13 · Idea 5, revision in progress — "make it alive" (Shreyash, 2026-12-14)
+## 13 · Idea 5, revision 2 — "make it alive" (Shreyash, 2026-12-14)
 
 Shreyash watched the first idea 5 cut and asked for two things: **more transitions**, and the picture to **narrate
-the script visually** line by line, instead of moving the camera around just the office and the battlefield. The
-first cut (section 12) is a sound base — the beats, the voice clock, the checks all hold — but it is talking-head
-coverage of two rooms, and it names Narada and Hanuman without showing them.
+the script visually** line by line, instead of moving the camera around just the office and the battlefield.
 
-The rework, not yet cut together (do it in `shorts/idea5/layout.ts` + `acting.ts`, then `check:idea5` → render):
+**Built (branch `idea5-make-it-alive`, `check:idea5` PASS; not yet rendered — the cloud session that built it has no
+browser for Remotion and no `voice.wav`, so render + mix happen on the Mac):**
 
-1. **More worlds, not two.** `home` (the family man) and `grove` (the two sages) are now available sets, on top of
-   `office` and `field`. The "stressed family man" and "a man with a family" lines can play in `home`; Narada and
-   Hanuman get `grove`.
-2. **Show Narada and Hanuman** on "Not Narada…"/"Not Hanuman…" (currently shots `not-them` / `not-them-2`, which
-   stay on Arjuna/Krishna). Poses + staging are drafted in `shorts/sets/newcast.ts` (`narada()`, `hanuman()`,
-   `SPEC_GROVE`); the designs await Shreyash's sign-off on `pipeline-tests/characters-newcast/narada-hanuman-v1.png`.
-3. **More cut variety and pace.** The kit's transitions are `cut` / `glide` / `dip` (fade through a colour; the only
-   one that works between two different sets on one canvas). Vary them: a short bright dip reads as a flash cut; keep
-   the glide for the unbroken answer; cut harder inside a set. Push toward ~22 cuts a minute (reference is 9–25).
-   A montage of quick cuts on "a man with a family, a kingdom and a war" (home / field / army) is the strongest beat.
-4. **Richer blocking** per line — the worker drowning in paper, Arjuna's grief close, Krishna's gesture of choosing —
-   not just a push-in on a static pose.
+1. **Four worlds.** `spec.ts` mounts `office`, `field`, `home` and `grove`. The cast is filtered per set as before.
+2. **Narada and Hanuman shown** on their lines, in the grove (`narada`, `hanuman` shots): each opens on the whole
+   figure and pushes in to the face on the second half of the line. Poses are the `newcast.ts` drafts given some life
+   (`naradaPose`, `hanumanPose` in `acting.ts`), standing at `NARADA_AT` / `HANUMAN_AT` in `layout.ts`.
+   **Still drafts** — the designs await sign-off on `pipeline-tests/characters-newcast/narada-hanuman-v1.png`.
+3. **The home.** "So why a stressed family man" plays at home: the office worker (`busy-home`, same BUSY design) hunched
+   at his table, his wife over his shoulder (`wife`: the sets gallery's PARENT placeholder, **also a draft**). The
+   line then cuts to Arjuna's grief close on "in the middle of a crisis".
+4. **The montage** on "a man with a family, a kingdom and a war": hard cuts home → field wide → behind the chariot to
+   the other army, one shot per word, each ≥ 24 f, with a conch and a war drum on the last two.
+5. **Pace and transitions.** 19 shots, 17 jumps + 1 glide in 43.8 s ≈ 23 jumps a minute (was 18). Transitions now
+   carry meaning: warm white dip between the main worlds, dawn-coloured dip into the grove, a 6-frame white flash into
+   the home, a dark dip after the crisis, hard cuts inside a world and across the montage, and the glide kept for
+   Krishna's answer (now split on "pull").
+6. **Blocking.** Krishna's right hand comes off the reins towards Arjuna on "chose" and goes back as he answers; the
+   family man looks up at his wife on "a family"; the wife's raised hand keeps time; Narada turns knowing on "a
+   lifelong celibate", Hanuman lowers his eyes on "renounced the world".
+7. **Checks and sound.** `checks.ts` raises the sequence break limit to 20 and the camera's to 19, and adds contacts for
+   the home (hands on the table, the wife's feet) and the grove (each sage's feet). `cues.ts` swaps the ambience with
+   each world (`night_crickets` stands in for the grove until a dawn-birds bed exists) and re-spots the thud and drums.
 
-Nothing here changes the voice take or `words.json`; the edit re-times itself off the same beats.
+**Not done yet / to look at in the render:** the office is still "head down at the desk" (no extra paper props); the
+Krishna gesture is set by numbers only, so check his hand and rein in frames around f960-1070; no new kit transitions
+(whip, zoom, wipe, iris) — the kit still has cut / glide / dip only; no Himalaya or palace sets.
 
 ## The full loop for one short
 

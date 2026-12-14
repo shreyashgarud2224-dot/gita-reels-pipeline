@@ -11,7 +11,8 @@ import { KURU } from "../../kit/sets/kurukshetra";
 import { OFFICE } from "../../kit/sets/office";
 import { ARJUNA, KRISHNA } from "../../cast/gita";
 import { BUSY } from "./cast";
-import { arjunaPose, busyPose, krishnaPose, HAND_R } from "./acting";
+import { arjunaPose, busyHomePose, busyPose, hanumanPose, krishnaPose, naradaPose, wifePose, HAND_R } from "./acting";
+import { HOME } from "../../kit/sets/home";
 import { D_SCALE, FPS, FRAMES, HEIGHT, JUMPS, LINES, SHOTS, VOICE_END, WORDS } from "./layout";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
@@ -54,8 +55,13 @@ const span = (ids: string[]) => {
   return { from: Math.min(...inSet.map((s) => s.from)), to: Math.max(...inSet.map((s) => s.to)) };
 };
 const FIELD = span(SHOTS.filter((s) => s.set === "field").map((s) => s.id));
+/** the home and the grove come and go more than once, so their contacts are checked shot by shot */
+const shotsOf = (set: string) => SHOTS.filter((s) => s.set === set);
+const tableTop = plane(HOME.table.h);
 
-const seqOk = checkSequence({ seq: SEQ, lines: LINES, words: WORDS, fps: FPS, voiceEnd: VOICE_END });
+// 19 shots: 17 breaks (the cuts and dips; the glide is not one) against the default limit of 12, which was set for
+// the slower first cut. §13 asks for ~22 cuts a minute and a montage.
+const seqOk = checkSequence({ seq: SEQ, lines: LINES, words: WORDS, fps: FPS, voiceEnd: VOICE_END, limits: { maxCuts: 20 } });
 
 const cam = checkCamera({
   frames: FRAMES,
@@ -63,9 +69,9 @@ const cam = checkCamera({
   shot: (F) => SEQ.at(F).cam,
   // SEQ.cuts is the hard cuts only; a dip between two worlds jumps just as far, so it is declared too
   cuts: JUMPS,
-  // 14 shots over 43 s is 18 cuts a minute, inside the measured 9-25 (references/STYLE_SHEET.md). The still
+  // 17 jumps over 43.8 s is about 23 a minute, inside the measured 9-25 (references/STYLE_SHEET.md). The still
   // limit is 70 % for the reason given in the testbed's checks: the references themselves are still 57-64 %.
-  limits: { maxCuts: 20, maxStillPct: 70 },
+  limits: { maxCuts: 19, maxStillPct: 70 },
 });
 
 const con = checkContacts({
@@ -75,8 +81,18 @@ const con = checkContacts({
     { name: "busy left hand on the desk", to: FIELD.from, point: (F) => m(joints(busyPose(F), F).handL), radius: HAND_R, surface: deskTop },
     { name: "Krishna's resting toe on the deck", from: FIELD.from, to: FIELD.to, point: (F) => m(joints(krishnaPose(F), F).toeL), surface: plane(DECK_Y + ANKLE), maxGap: 0.01 },
     { name: "Arjuna's resting toe on the deck", from: FIELD.from, to: FIELD.to, point: (F) => m(joints(arjunaPose(F), F).toeR), surface: plane(DECK_Y + ANKLE), maxGap: 0.01 },
+    // the home: the family man's hands on his own table, in each home shot
+    ...shotsOf("home").flatMap((s) => [
+      { name: `busy (home) right hand on the table · ${s.id}`, from: s.from, to: s.to, point: (F: number) => m(joints(busyHomePose(F), F).handR), radius: HAND_R, surface: tableTop },
+      { name: `busy (home) left hand on the table · ${s.id}`, from: s.from, to: s.to, point: (F: number) => m(joints(busyHomePose(F), F).handL), radius: HAND_R, surface: tableTop },
+    ]),
   ],
   feet: [
+    // the wife and the two sages stand on the floor (y = 0) while they are on screen
+    ...shotsOf("home").map((s) => ({ name: `wife's foot on the floor · ${s.id}`, from: s.from, to: s.to, foot: (F: number) => m(wifePose(F).footR.p), ground: ANKLE })),
+    ...shotsOf("grove").map((s) => s.id === "narada"
+      ? { name: "Narada's foot on the grass", from: s.from, to: s.to, foot: (F: number) => m(naradaPose(F).footR.p), ground: ANKLE }
+      : { name: "Hanuman's foot on the grass", from: s.from, to: s.to, foot: (F: number) => m(hanumanPose(F).footL.p), ground: ANKLE }),
     // each of them carries the weight on one leg; the other rests on its toe, so the TOE is what must touch
     { name: "Krishna right foot on the deck (weight)", from: FIELD.from, to: FIELD.to, foot: (F) => m(krishnaPose(F).footR.p), ground: DECK_Y + ANKLE },
     { name: "Arjuna left foot on the deck (weight)", from: FIELD.from, to: FIELD.to, foot: (F) => m(arjunaPose(F).footL.p), ground: DECK_Y + ANKLE },
