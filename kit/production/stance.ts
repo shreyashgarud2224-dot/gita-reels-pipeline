@@ -25,7 +25,7 @@ export function stance(o: Stance): Pose3 {
     footR: w > 0 ? support : free, footL: w > 0 ? free : support,
     kneePoleR: w > 0 ? kneeA : kneeB, kneePoleL: w > 0 ? kneeB : kneeA,
     handR: o.handRAt ?? local(c, g, ...o.handR), handL: o.handLAt ?? local(c, g, ...o.handL),
-    elbowPoleR: o.elbowR, elbowPoleL: o.elbowL, face: o.face,
+    elbowPoleR: o.elbowR, elbowPoleL: o.elbowL, face: o.face, ground: o.floor,
   };
 }
 

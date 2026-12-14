@@ -102,17 +102,18 @@ export const epicKit = (B: Builder, M: EpicMats): EpicKit => {
         }
         // canopy on four posts, with a domed roof and a finial
         if (o.canopy ?? true) {
-          for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.cyl(0.035, 1.75, M.gold, sx * 0.7, deckY + 0.95, sz * 0.62, [0, 0, 0], 8);
-          B.box(1.6, 0.1, 1.42, o.roof ?? pick(rng(9), M.cloth), 0, deckY + 1.85, 0, 0.04);
-          B.put(new THREE.SphereGeometry(0.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), o.dome ?? pick(rng(11), M.cloth), [0, deckY + 1.88, 0], [0, 0, 0], [1, 0.55, 0.85]);
-          B.cyl(0.04, 0.35, M.gold, 0, deckY + 2.5, 0, [0, 0, 0], 8);
-          B.ball(0.07, M.gold, 0, deckY + 2.7, 0);
-          for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; B.ball(0.05, M.gold, Math.cos(a) * 0.8, deckY + 1.82, Math.sin(a) * 0.71); } // tassels
+          const H = 2.45;   // tall enough for a crowned person standing on the deck
+          for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.cyl(0.035, H - 0.1, M.gold, sx * 0.7, deckY + (H - 0.1) / 2, sz * 0.62, [0, 0, 0], 8);
+          B.box(1.6, 0.1, 1.42, o.roof ?? pick(rng(9), M.cloth), 0, deckY + H, 0, 0.04);
+          B.put(new THREE.SphereGeometry(0.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), o.dome ?? pick(rng(11), M.cloth), [0, deckY + H + 0.03, 0], [0, 0, 0], [1, 0.55, 0.85]);
+          B.cyl(0.04, 0.35, M.gold, 0, deckY + H + 0.65, 0, [0, 0, 0], 8);
+          B.ball(0.07, M.gold, 0, deckY + H + 0.85, 0);
+          for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; B.ball(0.05, M.gold, Math.cos(a) * 0.8, deckY + H - 0.03, Math.sin(a) * 0.71); } // tassels
         }
         // the standard: a tall pole at the back corner with a big pennant
-        B.cyl(0.045, 4.4, M.woodDark, -0.78, deckY + 2.2, -0.62, [0, 0, 0], 8);
-        B.ball(0.08, M.gold, -0.78, deckY + 4.42, -0.62);
-        B.put(pennantGeo(1.6, 0.9, 0.18), o.flag ?? M.flag[0], [-0.78, deckY + 3.35, -0.62]);
+        B.cyl(0.045, 5.0, M.woodDark, -0.78, deckY + 2.5, -0.62, [0, 0, 0], 8);
+        B.ball(0.08, M.gold, -0.78, deckY + 5.02, -0.62);
+        B.put(pennantGeo(1.6, 0.9, 0.18), o.flag ?? M.flag[0], [-0.78, deckY + 3.95, -0.62]);
         // the shaft running forward to the yoke over the horses' withers
         B.at([0.85, deckY - 0.05, 0], [0, 0, 0.26], 1, () => B.cyl(0.06, 3.05, M.woodDark, 1.5, 0, 0, [0, 0, Math.PI / 2], 8));
         B.box(0.14, 0.12, 2.9, M.woodDark, 3.45, 1.76, 0, 0.03);                      // yoke

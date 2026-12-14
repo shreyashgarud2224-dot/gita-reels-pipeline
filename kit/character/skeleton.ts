@@ -47,6 +47,10 @@ export interface Pose3 {
   /** RUBBER arm: that side's arm leaves the shoulder and passes through these points (D); the last one is the hand. When missing = normal IK arm. */
   rubber?: { R?: V3[]; L?: V3[]; /** fist scale at the end of the rubber arm (1 if missing) */ fist?: number; /** rubber stroke thickness (× normal; 1.12 if missing) */ r?: number };
   elbowPoleR?: V3; elbowPoleL?: V3; kneePoleR?: V3; kneePoleL?: V3;
+  /** height of the floor under this character (D); the contact shadow sits on it. 0 / missing = the set's ground. */
+  ground?: number;
+  /** REINS: lines from each hand to these points (D, the characters' space), sagging a little — a charioteer, a rider */
+  reins?: { R?: V3[]; L?: V3[] };
   face: Face;
 }
 

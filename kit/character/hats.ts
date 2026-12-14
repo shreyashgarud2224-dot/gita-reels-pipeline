@@ -6,7 +6,9 @@ import type { V3 } from "./skeleton";
 
 export type Hat =
   | { t: "straw"; color: string; band: string }
-  | { t: "tricorn"; color: string; trim: string };
+  | { t: "tricorn"; color: string; trim: string }
+  /** a tall crown: a tiered cone (mukuta) or, with `spikes`, a crenellated one; an optional peacock feather on one side */
+  | { t: "crown"; color: string; trim: string; jewel?: string; height?: number; spikes?: number; feather?: { color: string; eye: string; side?: 1 | -1 } };
 /** Hair: a cap that reaches `theta` at the front (rad from the crown) with a spiky fringe and covers down to the nape at the back; `tufts` = spikes with volume; `fall` = long lock that drops over one eye. */
 export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number } }
 
@@ -46,6 +48,35 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.428, 0.445, 0.11, 48, 1, true), painted(o.band, light)); band.position.y = 0.13; g.add(band);
     for (const [yy, rr] of [[0.185, 0.426], [0.075, 0.448]]) { const a = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.012, 6, 56).rotateX(Math.PI / 2), ink); a.position.y = yy; g.add(a); }
     g.position.y = 0.235; g.rotation.x = -0.13;
+  } else if (o.t === "crown") {
+    const H = o.height ?? 0.62;
+    // the profile from the tip down to the rim: a cone in tiers, each tier a little proud of the one above
+    const CROWN: P2[] = [[0, H], [0.05, H * 0.94], [0.1, H * 0.8], [0.17, H * 0.64], [0.2, H * 0.6], [0.24, H * 0.5], [0.3, H * 0.42], [0.33, H * 0.36],
+      [0.35, H * 0.26], [0.39, H * 0.2], [0.41, H * 0.1], [0.42, 0.02], [0.41, 0.0], [0, 0.0]];
+    g.add(new THREE.Mesh(lathe(CROWN, 48), painted(o.color, light, [0.84, 0.64, 0.46])), new THREE.Mesh(lathe(inflate(CROWN, 0.035), 48), inner));
+    const trim = painted(o.trim, light, [0.8, 0.6, 0.5]);
+    for (const [yy, rr] of [[H * 0.21, 0.395], [H * 0.43, 0.3], [H * 0.62, 0.19]] as [number, number][]) {
+      const a = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.022, 6, 48).rotateX(Math.PI / 2), trim); a.position.y = yy; g.add(a);
+    }
+    if (o.jewel) {   // a stone at the front of the lowest tier, set in a ring of the trim
+      const j = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), painted(o.jewel, light, [0.8, 0.6, 0.6])); j.position.set(0, H * 0.12, 0.41); j.scale.z = 0.6;
+      const r = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.016, 6, 20), trim); r.position.copy(j.position); r.position.z += 0.005; g.add(j, r);
+    }
+    for (let i = 0; i < (o.spikes ?? 0); i++) {   // points around the rim
+      const a = (i / (o.spikes ?? 1)) * Math.PI * 2, c = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 8), painted(o.trim, light, [0.8, 0.6, 0.5]));
+      c.position.set(Math.sin(a) * 0.36, H * 0.3, Math.cos(a) * 0.36); c.rotation.set(Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25); g.add(c);
+    }
+    if (o.feather) {   // peacock feather: a stalk and a long vane with its eye, leaning out from one side of the crown
+      const f = o.feather, fg = new THREE.Group(), side = f.side ?? -1;
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.56, 6), painted(o.trim, light)); stalk.position.y = 0.28; fg.add(stalk);
+      const vane = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), painted(f.color, light, [0.8, 0.66, 0.62])); vane.position.y = 0.5; vane.scale.set(0.13, 0.3, 0.035);
+      const vaneInk = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), inner); vaneInk.position.copy(vane.position); vaneInk.scale.set(0.155, 0.325, 0.05);
+      const eyeGold = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), painted(o.trim, light)); eyeGold.position.set(0, 0.58, 0.026); eyeGold.scale.set(0.075, 0.095, 0.02);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), painted(f.eye, light)); eye.position.set(0, 0.58, 0.04); eye.scale.set(0.042, 0.056, 0.015);
+      fg.add(vane, vaneInk, eyeGold, eye);
+      fg.position.set(side * 0.2, H * 0.32, 0.2); fg.rotation.set(-0.05, 0, -side * 0.3); g.add(fg);   // front corner: it has to read from the front
+    }
+    g.position.y = 0.3; g.rotation.x = -0.08;
   } else {
     g.add(new THREE.Mesh(lathe(TRI, 72, modTri), painted(o.color, light, [0.66, 0.6, 0.78])), new THREE.Mesh(lathe(inflate(TRI, 0.04), 72, modTri), inner));
     const pts: THREE.Vector3[] = [];

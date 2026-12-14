@@ -32,6 +32,10 @@ export interface Style3 {
   earring?: { side: 1 | -1; color?: string };                              // hoop earring (side −1 = left of the image with the face to camera)
   size?: number;                                                           // scale of the whole character from the feet (1.07 = 7 % taller)
   ponytail?: { color: string; band: string; az?: number; length?: number }; // braided ponytail coming out of the nape towards az (rad; 0 = the face), sways with head.swing
+  /** a bow held upright in one hand by its grip; the curve lies flat to the camera, its belly towards the character's front */
+  bow?: { color: string; trim?: string; hand?: "L" | "R"; length?: number; bend?: number };
+  /** a quiver of arrows slung diagonally across the back */
+  quiver?: { color: string; trim?: string; fletch?: string };
 }
 export const RED_PIRATE: Style3 = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: "#FBF6F1", skinShade: [0.916, 0.89, 0.946] };
 export const BLUE_PIRATE: Style3 = { stripeA: "#384786", stripeB: "#F5ECE8", bandana: "#2C8ADC", dots: "#F4F4FB", skin: "#FDF8F5", skinShade: [0.9, 0.885, 0.95], width: 1.04 };
@@ -94,6 +98,7 @@ function beanGeo(jt: Joints, extra: number, width = 1, toCam?: THREE.Vector3, se
 // ---------- fixed pieces (created once) ----------
 const cache = new Map<string, unknown>();
 function once<T>(key: string, f: () => T): T { if (!cache.has(key)) cache.set(key, f()); return cache.get(key) as T; }
+const ballFineOf = () => once("ballF", () => new THREE.SphereGeometry(1, 24, 16));
 const sphere = (r: number, sy = 1) => { const g = new THREE.SphereGeometry(r, 48, 32); if (sy !== 1) { g.scale(1, sy, 1); g.computeVertexNormals(); } return g; };
 
 const CAP_R = 0.508, CAP_RY = 0.462, CAP_THETA = 1.47, CAP_Y = 0.012, CAP_TILT = -0.1;
@@ -192,12 +197,60 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
     const { base, dir } = hangingAxis(jt, c, sty.width ?? 1), o = sword(c.sheath, c.grip, env.light);
     o.position.copy(base); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); g.add(o);
   }
+  if (sty.quiver) {   // quiver: a capped tube across the back, from one hip towards the other shoulder, arrows out of the top
+    const q = sty.quiver, m = frame(jt, M.spineLen * 0.55), w = sty.width ?? 1;
+    const dir = m.tan.clone().multiplyScalar(Math.cos(0.45)).addScaledVector(m.e2, Math.sin(0.45)).normalize();
+    const c = m.p.clone().addScaledVector(m.e1, -(M.rmax * w + 0.13)).addScaledVector(m.e2, -0.05);
+    const qMat = once(`quiver|${q.color}|${kl}`, () => paintMat({ color: q.color, shade: [0.7, 0.6, 0.66], bright: 0.05, rim: 0.12, paint: 0.8, light: env.light }));
+    const tMat = once(`quiverT|${q.trim ?? q.color}|${kl}`, () => paintMat({ color: q.trim ?? q.color, shade: [0.8, 0.62, 0.5], bright: 0.08, rim: 0.2, paint: 0.8, light: env.light }));
+    const fMat = once(`fletch|${q.fletch ?? "#E9E1D3"}|${kl}`, () => paintMat({ color: q.fletch ?? "#E9E1D3", shade: [0.8, 0.7, 0.7], bright: 0.05, rim: 0.1, paint: 0.8, light: env.light }));
+    const Yv = new THREE.Vector3(0, 1, 0), rot = new THREE.Quaternion().setFromUnitVectors(Yv, dir);
+    const tube = (r: number, len: number, mat: THREE.Material, at: THREE.Vector3, shell = true) => {
+      const geo = new THREE.CylinderGeometry(r, r * 0.92, len, 14); trash.push(geo);
+      const me = new THREE.Mesh(geo, mat); me.position.copy(at); me.quaternion.copy(rot); g.add(me);
+      if (shell) { const sg2 = new THREE.CylinderGeometry(r + 0.022, r * 0.92 + 0.022, len + 0.03, 14); trash.push(sg2); const sh = new THREE.Mesh(sg2, inkInner); sh.position.copy(at); sh.quaternion.copy(rot); g.add(sh); }
+    };
+    tube(0.12, 0.95, qMat, c);
+    tube(0.128, 0.07, tMat, c.clone().addScaledVector(dir, 0.44));
+    tube(0.128, 0.06, tMat, c.clone().addScaledVector(dir, -0.3));
+    for (let i = 0; i < 4; i++) {   // arrow shafts and their feathers
+      const off = m.e2.clone().multiplyScalar((i - 1.5) * 0.05).addScaledVector(m.e1, (i % 2) * 0.03 - 0.015);
+      const base = c.clone().addScaledVector(dir, 0.48).add(off), tip = base.clone().addScaledVector(dir, 0.28 + 0.04 * (i % 2));
+      stroke(gt, bg, [base, tip], 0.012, ink);
+      const f = new THREE.Mesh(ballFineOf(), fMat); f.position.copy(tip).addScaledVector(dir, -0.05); f.quaternion.copy(rot); f.scale.set(0.035, 0.09, 0.012); g.add(f);
+    }
+  }
   stroke(gt, bg, [jt.hipR, jt.kneeR, jt.ankleR], M.stroke, ink);
   stroke(gt, bg, [jt.hipL, jt.kneeL, jt.ankleL], M.stroke, ink);
   stroke(gt, bg, [jt.ankleR, jt.toeR], M.stroke * 1.1, ink);
   stroke(gt, bg, [jt.ankleL, jt.toeL], M.stroke * 1.1, ink);
   const ball = once("ball", () => new THREE.SphereGeometry(1, 12, 8)), ballFine = once("ballF", () => new THREE.SphereGeometry(1, 24, 16));
   for (const p of sty.hook ? [jt.handR] : [jt.handR, jt.handL]) { const m = new THREE.Mesh(ballFine, handMat); m.position.copy(p); m.scale.setScalar(M.hand * ((p === jt.handR && rR) || (p === jt.handL && rL) ? pose.rubber?.fist ?? 1 : 1)); g.add(m); }   // bigger rubber fist if asked for
+  if (sty.bow) {   // bow: upright through the hand; the curve in the plane facing the camera, so it always reads as a bow
+    const bw = sty.bow, hand = bw.hand === "R" ? jt.handR : jt.handL, L = bw.length ?? 3.0, B = bw.bend ?? 0.3;
+    const ey = new THREE.Vector3(0, 1, 0).addScaledVector(toCam0, -toCam0.y).normalize();
+    const side = jt.front.clone().addScaledVector(toCam0, -jt.front.dot(toCam0)).addScaledVector(ey, -jt.front.dot(ey));
+    const away = hand.clone().sub(jt.spine(0.8).p); away.addScaledVector(toCam0, -away.dot(toCam0)).addScaledVector(ey, -away.dot(ey));
+    const d = side.length() > 0.25 ? side.normalize() : away.normalize();   // facing the camera: bend it away from the body
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 8 - 1, recurve = Math.max(0, Math.abs(t) - 0.82) * 0.9;
+      pts.push(hand.clone().addScaledVector(ey, t * L / 2).addScaledVector(d, -B * t * t + recurve));
+    }
+    const bowMat = once(`bow|${bw.color}|${kl}`, () => paintMat({ color: bw.color, shade: [0.72, 0.6, 0.62], bright: 0.06, rim: 0.15, paint: 0.8, light: env.light }));
+    const trimMat = once(`bowT|${bw.trim ?? "#C9A54E"}|${kl}`, () => paintMat({ color: bw.trim ?? "#C9A54E", shade: [0.8, 0.62, 0.5], bright: 0.1, rim: 0.25, paint: 0.8, light: env.light }));
+    const curve = new THREE.CatmullRomCurve3(pts), geo = new THREE.TubeGeometry(curve, 48, 0.045, 8, false), shell = new THREE.TubeGeometry(curve, 48, 0.07, 8, false); trash.push(geo, shell);
+    g.add(new THREE.Mesh(geo, bowMat), new THREE.Mesh(shell, inkInner));
+    for (const t of [-1, 1]) { const m = new THREE.Mesh(ballFineOf(), trimMat); m.position.copy(pts[t < 0 ? 0 : 16]); m.scale.setScalar(0.065); g.add(m); }
+    for (const t of [-0.12, 0.12]) { const m = new THREE.Mesh(ballFineOf(), trimMat); m.position.copy(hand).addScaledVector(ey, t * L / 2).addScaledVector(d, -B * t * t); m.scale.set(0.07, 0.1, 0.07); g.add(m); }
+    stroke(gt, bg, [pts[1], pts[15]], 0.01, ink);   // the string
+  }
+  if (pose.reins) {   // reins: from each hand to its points, sagging under their own weight
+    for (const [h, list] of [[jt.handR, pose.reins.R], [jt.handL, pose.reins.L]] as const) for (const q of list ?? []) {
+      const t = new THREE.Vector3(...q), mid = h.clone().lerp(t, 0.5); mid.y -= 0.06 * h.distanceTo(t);
+      stroke(gt, bg, [h.clone(), h.clone().lerp(mid, 0.6), mid, mid.clone().lerp(t, 0.5), t], 0.016, ink);
+    }
+  }
   if (sty.hook) {   // hook: comes out of the forearm and its curve lies flat to the camera
     const o = hook(env.light, sty.hook.color), ey = jt.handL.clone().sub(jt.elbowL).normalize(), ez = toCam0.clone().addScaledVector(ey, -toCam0.dot(ey)).normalize(), ex = new THREE.Vector3().crossVectors(ey, ez);
     o.position.copy(jt.handL); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex, ey, ez)); o.rotateY(pose.hook ?? 0); g.add(o);
@@ -358,7 +411,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   }
 
   // --- contact shadow: a blob under the body, shifted away from the light, and a tighter one under each planted foot ---
-  const y0 = env.ground ?? 0, ts = once("blobTex", () => blobTex());
+  const y0 = pose.ground ?? env.ground ?? 0, ts = once("blobTex", () => blobTex());
   const shadowMat = once(`shadow|${env.shadow}|${env.shadowStrength}`, () => new THREE.MeshBasicMaterial({ map: ts, color: env.shadow ?? "#3A2018", transparent: true, opacity: env.shadowStrength ?? 0.42, depthWrite: false, toneMapped: false }));
   const plane = once("gPlane", () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
   const blob = (x: number, z: number, sx: number, sz: number, order: number) => { const m = new THREE.Mesh(plane, shadowMat); m.position.set(x, y0 + 0.004 * order, z); m.scale.set(sx, 1, sz); m.renderOrder = -2 + order; g.add(m); };
