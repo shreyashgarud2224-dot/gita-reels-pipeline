@@ -111,8 +111,8 @@ energy: sentence onsets land within about a frame (±40 ms), and the audio insid
 louder than outside them. Output is 48 kHz, one fixed gain to −18 LUFS, true peak under −1 dBTP.
 
 ```
-npm run fetch-voice -- en-us-ryan-high     # 120 MB, from the Piper GitHub release (huggingface.co is blocked here)
-pip install piper-tts onnx scipy           # onnx: lets Piper report its alignments
+npm run fetch-voice -- en_US-norman-medium  # clear for commercial use; see references/VOICES.md
+pip install piper-tts onnx scipy pillow    # onnx: lets Piper report its alignments
 npm run voice:testbed                      # writes voice.wav AND words.json, together
 npm run check:testbed                      # the edit has re-timed itself to the real delivery
 npm run render:testbed && npm run mix:testbed   # → out/testbed_sound.mp4
@@ -123,10 +123,11 @@ npm run render:testbed && npm run mix:testbed   # → out/testbed_sound.mp4
 `audio/take_check.py` (first step of `mix:<short>`) refuses to lay a voice over a picture timed from another take.
 `--steady` switches the duration noise off: identical timings every run, flatter delivery.
 
-**Licence — read before publishing.** A Piper voice is only as free as its training recordings. The stock
-`en-us-ryan-high` is trained on CC BY-NC-SA 4.0 data (**non-commercial**); `lessac` is a research licence.
-Both are fine for testing the pipeline and not cleared for a page that earns money. For publishing: a recorded
-narrator through `voice_prep.py`, or a paid TTS whose terms grant commercial use.
+**Licence — read `references/VOICES.md` before publishing.** All 31 English Piper voices checked: what decides it
+is the licence of the voice's recordings AND the voice it was fine-tuned from. Six are clear in any copy
+(norman, john, kristin, cori-high, ljspeech-high; libritts-high with credit) and the testbed uses `norman`.
+Eight more, including `arctic` speaker `ksp` (Indian English), are clear only in the November 2026 retrain on
+huggingface.co. `ryan` and `lessac`, used in the first voice test, are not cleared for commercial use.
 
 **Recorded.** `audio/voice_prep.py` (upstream) levels and tightens a real take, then gets word timings from
 faster-whisper — which downloads its model from huggingface.co, so that step runs on your own machine.

@@ -1,17 +1,36 @@
 #!/usr/bin/env bash
-# Fetch a Piper voice into voices/<name>/ from the Piper project's GitHub release (github.com is reachable from
-# the cloud container; huggingface.co, where newer Piper voices live, is not).
-#   scripts/fetch_voice.sh en-us-ryan-high
-# READ voices/<name>/MODEL_CARD BEFORE PUBLISHING: a voice is only as free as the recordings it was trained on.
-# en-us-ryan-high is trained on CC BY-NC-SA 4.0 data (non-commercial); lessac is a research licence.
+# Fetch a Piper voice into voices/<name>/.
+#   scripts/fetch_voice.sh en_US-norman-medium
+#
+# Which voices are safe to publish commercially: references/VOICES.md. In short —
+#   CLEAR, and any copy is the clean one (fetched here from the sherpa-onnx GitHub mirror):
+#     en_US-norman-medium  en_US-john-medium  en_US-kristin-medium  en_GB-cori-high  en_US-ljspeech-high
+#     en_US-libritts-high (CC BY 4.0: credit required)
+#   CLEAR ONLY IN THE NOV 2026 RETRAIN — fetch from huggingface.co, never from a mirror (mirrors hold the older
+#   lessac-based builds): arctic (speaker ksp = Indian English), vctk, hifi_tts_92, alba, kathleen, joe, mike,
+#   northern_english_male.
+#   Anything else: read references/VOICES.md first.
 set -euo pipefail
-name="${1:?usage: fetch_voice.sh <voice name, e.g. en-us-ryan-high>}"
+name="${1:?usage: fetch_voice.sh <voice, e.g. en_US-norman-medium>}"
+CLEAR_ANY_COPY=" en_US-norman-medium en_US-john-medium en_US-kristin-medium en_GB-cori-high en_US-ljspeech-high en_US-libritts-high "
+HF_ONLY=" en_US-arctic-medium en_GB-vctk-medium en_US-hifi_tts_92-medium en_GB-alba-medium en_US-kathleen-medium en_US-joe-medium en_US-mike-medium en_GB-northern_english_male-medium "
 dir="voices/$name"
 if [[ -f "$dir/$name.onnx" ]]; then echo "already there: $dir"; exit 0; fi
 mkdir -p "$dir"
-tmp="$(mktemp -d)"
-curl -fL --retry 3 -o "$tmp/v.tar.gz" "https://github.com/rhasspy/piper/releases/download/v0.0.2/voice-$name.tar.gz"
-tar xzf "$tmp/v.tar.gz" -C "$dir"
-rm -rf "$tmp"
+if [[ "$HF_ONLY" == *" $name "* ]]; then
+  # lang/region/speaker/quality path on the official repository
+  IFS=- read -r loc spk q <<<"$name"; lang="${loc%%_*}"
+  base="https://huggingface.co/rhasspy/piper-voices/resolve/main/$lang/$loc/$spk/$q"
+  for f in "$name.onnx" "$name.onnx.json" MODEL_CARD; do curl -fL --retry 3 -o "$dir/$f" "$base/$f"; done
+else
+  if [[ "$CLEAR_ANY_COPY" != *" $name "* ]]; then
+    echo "WARNING: $name is not on the clear list in references/VOICES.md — fetching for TESTING ONLY." >&2
+  fi
+  tmp="$(mktemp -d)"
+  curl -fL --retry 3 -o "$tmp/v.tar.bz2" "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-$name.tar.bz2"
+  tar xjf "$tmp/v.tar.bz2" -C "$tmp"
+  cp "$tmp/vits-piper-$name/$name.onnx" "$tmp/vits-piper-$name/$name.onnx.json" "$tmp/vits-piper-$name/MODEL_CARD" "$dir/"
+  rm -rf "$tmp"
+fi
 echo "fetched $dir:"; ls -la "$dir"
 echo; echo "---- licence ----"; cat "$dir/MODEL_CARD"

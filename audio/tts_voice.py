@@ -92,19 +92,27 @@ def main():
     ap.add_argument("--script", required=True)
     ap.add_argument("--wav", required=True)
     ap.add_argument("--words", required=True)
-    ap.add_argument("--pace", type=float, default=1.0, help="Piper length scale: >1 slower, <1 faster")
+    ap.add_argument("--pace", type=float, default=None, help="Piper length scale: >1 slower, <1 faster (default: the voice's own)")
     ap.add_argument("--pause", type=float, default=0.32, help="silence between sentences, s")
     ap.add_argument("--lead", type=float, default=0.10, help="silence before the first word, s")
     ap.add_argument("--tail", type=float, default=0.30, help="silence after the last word, s")
     ap.add_argument("--lufs", type=float, default=-18.0)
     ap.add_argument("--steady", action="store_true", help="no duration noise: identical timings on every run, flatter delivery")
+    ap.add_argument("--speaker", help="for a multi-speaker voice: the speaker's name (e.g. ksp) or number")
     o = ap.parse_args()
 
     from piper import PiperVoice, SynthesisConfig
 
     voice = PiperVoice.load(o.model, config_path=o.config or o.model + ".json", include_alignments=True)
     sr = voice.config.sample_rate
-    cfg = SynthesisConfig(length_scale=o.pace, normalize_audio=False, **({"noise_w_scale": 0.0} if o.steady else {}))
+    # leave anything not asked for as None so the voice's own tuned defaults (from its .onnx.json) apply
+    extra = {"noise_w_scale": 0.0} if o.steady else {}
+    if o.pace is not None:
+        extra["length_scale"] = o.pace
+    if o.speaker is not None:
+        smap = voice.config.speaker_id_map or {}
+        extra["speaker_id"] = smap[o.speaker] if o.speaker in smap else int(o.speaker)
+    cfg = SynthesisConfig(normalize_audio=False, **extra)
 
     lines = [ln.strip() for ln in open(o.script, encoding="utf-8") if ln.strip() and not ln.lstrip().startswith("#")]
     pieces, words, t, fellback = [np.zeros(int(o.lead * sr), np.float32)], [], o.lead, []
@@ -148,7 +156,7 @@ def main():
     speech = sum(w["end"] - w["start"] for w in words)
     import hashlib
     sha = hashlib.sha1(open(o.wav, "rb").read()).hexdigest()
-    out = {"draft": False, "source": "piper", "voice": os.path.basename(o.model), "pace": o.pace, "steady": o.steady,
+    out = {"draft": False, "source": "piper", "voice": os.path.basename(o.model), "pace": o.pace, "steady": o.steady, "speaker": o.speaker,
            "wav_sha1": sha,
            "wps": round(n / max(1e-6, words[-1]["end"] - words[0]["start"]), 2), "duration": round(dur, 3), "words": words}
     os.makedirs(os.path.dirname(os.path.abspath(o.words)), exist_ok=True)
