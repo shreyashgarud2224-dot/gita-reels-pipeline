@@ -34,8 +34,10 @@ export interface Style3 {
   ponytail?: { color: string; band: string; az?: number; length?: number }; // braided ponytail coming out of the nape towards az (rad; 0 = the face), sways with head.swing
   /** a bow held upright in one hand by its grip; the curve lies flat to the camera, its belly towards the character's front */
   bow?: { color: string; trim?: string; hand?: "L" | "R"; length?: number; bend?: number };
-  /** colours of the drawn features, for a face plate that is not light (see FaceInk in paint.ts) */
+  /** colours and cut of the drawn features (see FaceInk in paint.ts) */
   faceInk?: FaceInk;
+  /** the head's own shape: 0 = the round head; up to ~1 = a longer face that narrows to a defined jaw and chin */
+  jaw?: number;
   /** a quiver of arrows slung diagonally across the back */
   quiver?: { color: string; trim?: string; fletch?: string };
 }
@@ -139,18 +141,30 @@ const headInkWidth = (a: number, s: number) => {
   const below = Math.pow(Math.max(0, -Math.sin(a)), 1.3);
   return 0.039 + 0.016 * Math.cos(a - 0.3 * (randS(s, 3) - 0.5)) + 0.036 * below * (1 + 0.45 * Math.cos(a)) + 0.003 * Math.sin(3 * a + 0.7) + 0.002 * Math.sin(5 * a + 2.1);
 };
+/** The jaw: below the cheekbones the face narrows and drops, so the jaw lines run longer and straighter and the chin
+ *  ends ROUNDED (the bottom cap is moved down and narrowed as a whole — stretching it would make a point).
+ *  (x, y, z) on the unit head (y: −1 chin … 1 crown) → the same point on the shaped head. */
+const jawAt = (x: number, y: number, z: number, jaw: number): [number, number, number] => {
+  if (!jaw) return [x, y, z];
+  const lo = Math.max(0, -y), t = Math.min(1, Math.max(0, (lo - 0.12) / 0.6)), s = t * t * (3 - 2 * t);
+  const cheek = 1 + 0.04 * jaw * Math.max(0, 1 - Math.abs(y + 0.05) * 3);   // a touch of width at the cheekbones
+  return [x * cheek * (1 - 0.3 * jaw * s), y - 0.24 * jaw * s, z * (1 - 0.15 * jaw * s)];
+};
 /** Head skin: a ball with the irregular shape, facing the camera. */
-function skinGeo(s: number): THREE.BufferGeometry {
+function skinGeo(s: number, jaw = 0): THREE.BufferGeometry {
   const g = new THREE.SphereGeometry(1, 48, 32), q = g.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), m = headShape(Math.atan2(y, x), s); q.setXYZ(i, x * m * DIM.headR, y * m * DIM.headR * DIM.headH, q.getZ(i) * DIM.headR); }
+  for (let i = 0; i < q.count; i++) {
+    const m = headShape(Math.atan2(q.getY(i), q.getX(i)), s), [x, y, z] = jawAt(q.getX(i), q.getY(i), q.getZ(i), jaw);
+    q.setXYZ(i, x * m * DIM.headR, y * m * DIM.headR * DIM.headH, z * DIM.headR);
+  }
   g.computeVertexNormals(); return g;
 }
 /** Ink ring of the head: follows the irregular shape and its thickness is asymmetric (fatter on the right of the image and at the bottom). */
-function ringGeo(s = 0): THREE.BufferGeometry {
+function ringGeo(s = 0, jaw = 0): THREE.BufferGeometry {
   const N = 96, pos: number[] = [0, 0, 0], idx: number[] = [];
   for (let i = 0; i <= N; i++) {
-    const a = (i / N) * Math.PI * 2, t = headInkWidth(a, s), f = headShape(a, s);
-    pos.push((DIM.headR * f + t) * Math.cos(a), (DIM.headR * DIM.headH * f + t) * Math.sin(a), 0);
+    const a = (i / N) * Math.PI * 2, t = headInkWidth(a, s), f = headShape(a, s), [ux, uy] = jawAt(Math.cos(a), Math.sin(a), 0, jaw);
+    pos.push((DIM.headR * f * ux) + t * Math.cos(a), (DIM.headR * DIM.headH * f * uy) + t * Math.sin(a), 0);
     if (i > 0) idx.push(0, i, i + 1);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
@@ -298,11 +312,11 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   // ink ring: a disc facing the camera in the plane of the head centre, in front of the torso (closed ring, sheet §1);
   // it sits 0.013 D lower: the line is 1.5 times thicker at the chin (sheet §3)
   const yf0 = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf0 = new THREE.Vector3().crossVectors(yf0, toCam);
-  const ring = new THREE.Mesh(once(`gRing3|${seed}`, () => ringGeo(seed)), ink);
+  const ring = new THREE.Mesh(once(`gRing3|${seed}|${sty.jaw ?? 0}`, () => ringGeo(seed, sty.jaw ?? 0)), ink);
   ring.position.copy(head.position); ring.scale.setScalar(kc);
   ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf0, yf0, toCam)); g.add(ring);
   // skin: irregular ball facing the camera (the head outline does not turn with the body)
-  const skin = new THREE.Mesh(once(`gSkin|${seed}`, () => skinGeo(seed)), skinMat); skin.position.copy(head.position); skin.scale.setScalar(kc); skin.quaternion.copy(ring.quaternion);
+  const skin = new THREE.Mesh(once(`gSkin|${seed}|${sty.jaw ?? 0}`, () => skinGeo(seed, sty.jaw ?? 0)), skinMat); skin.position.copy(head.position); skin.scale.setScalar(kc); skin.quaternion.copy(ring.quaternion);
   // the head ball is the FACE PLATE: in the reference shorts it stays near-white whatever the scene light does
   // (RGB 249,246,245 in a night shot, 214,210,214 in daylight). applySiteLight gives anything marked `plate`
   // its own light, so the plate can stay bright while the costume and the set take the real light.

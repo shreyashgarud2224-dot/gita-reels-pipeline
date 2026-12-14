@@ -223,7 +223,26 @@ export function cigarTip(face: Face, dx: number, dy: number, comp: number): [num
 /** Colours of the drawn features, for a face plate that is not light: on a dark plate the usual dark ink vanishes.
  *  line = the strokes of line-type eyes (and the default for brow and mouth); brow, mouth = their own colour;
  *  eyeWhite = the white of open eyes; pupil = irises, lashes. */
-export interface FaceInk { line?: string; brow?: string; mouth?: string; eyeWhite?: string; pupil?: string }
+export interface FaceInk {
+  line?: string; brow?: string; mouth?: string; eyeWhite?: string; pupil?: string;
+  // --- the character's own CUT of face (all optional; leave them out for the standard face) ---
+  /** distance between the eyes' centres (D; standard 0.285) */
+  sep?: number;
+  /** size of the eyes and brows (1 = standard) */
+  eye?: number;
+  /** extra drop of the eyes (D, + is down) */
+  eyeY?: number;
+  /** where the mouth sits (D below the centre; standard 0.158) and its width (1 = standard) */
+  mouthY?: number; mouthW?: number;
+  /** "sharp": a tapered brow with an angular peak two-thirds of the way out; browLen scales its length */
+  browShape?: "sharp"; browLen?: number;
+  /** colour of a nose line (bridge and tip); none when missing */
+  nose?: string;
+  /** colour of a short lower-lip line under a smile or a closed mouth */
+  lips?: string;
+  /** a tilak: a narrow U from between the brows up the forehead, with a line of `center` colour inside it */
+  tilak?: { color: string; center?: string; top?: number };
+}
 export function drawFace(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark, ink?: FaceInk): HTMLCanvasElement {
   const N = 512, c = canvas2d(N, N), x = c.getContext("2d")!;
   const LINE = ink?.line ?? FACE_INK, PUPIL = ink?.pupil ?? FACE_INK, WHITE = ink?.eyeWhite, BROW = ink?.brow ?? LINE, MOUTH = ink?.mouth ?? LINE;
@@ -231,20 +250,26 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   x.translate(N / 2, N / 2); x.scale(k, k);
   x.save(); x.beginPath(); x.ellipse(0, 0, 0.488, 0.488 * 0.93, 0, 0, Math.PI * 2); x.clip();
   x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = LINE; x.fillStyle = LINE;
-  const ey = (face.eyesY ?? 0.0) + dy, sep = 0.285 * comp, blink = Math.min(1, Math.max(0, face.blink ?? 0));
+  const ey = (face.eyesY ?? 0.0) + dy + (ink?.eyeY ?? 0), sep = (ink?.sep ?? 0.285) * comp, EYE = ink?.eye ?? 1, blink = Math.min(1, Math.max(0, face.blink ?? 0));
   if (mark && mark.t === "patch") { // the patch strap crosses the head
     const ex = dx + (mark.side * sep) / 2; x.lineWidth = 0.02; x.beginPath(); x.moveTo(ex - mark.side * 0.8, ey - 0.3); x.lineTo(ex + mark.side * 0.4, ey + 0.15); x.stroke();
   }
   for (const side of [-1, 1]) {
     const ex = dx + (side * sep) / 2, m = mark && mark.t !== "mustache" && mark.t !== "stitched" && mark.side === side ? mark.t : null;
     if (m === "noEye") continue;
-    x.save(); x.translate(ex, ey); x.scale(comp, 1);
+    x.save(); x.translate(ex, ey); x.scale(comp, 1); x.scale(EYE, EYE);
     if (m === "patch") { x.beginPath(); x.ellipse(0, 0.005, 0.1, 0.09, 0, 0, Math.PI * 2); x.fill(); x.restore(); continue; }
     const ab = 1 - blink;
     if (m === "slashV") { slashEye(x, face, side); x.restore(); continue; }
     if (face.brows && m !== "slash") { // no brow over the slash: brow + lid + scar read as a double cross
       x.save(); x.fillStyle = BROW; x.strokeStyle = BROW; x.translate(0, -0.118 - face.brows.height); x.rotate(side * face.brows.ang);
-      penStroke(x, -0.085, 0.004, 0, -0.014, 0.085, 0.004, 0.027); x.restore();
+      if (ink?.browShape === "sharp") {
+        // tapered and angular: thick at the inner end, a peak two-thirds of the way out, a fine point at the outer end
+        const L = ink.browLen ?? 1, ix = -side * 0.095 * L, px = side * 0.04 * L, ox = side * 0.112 * L;
+        x.beginPath(); x.moveTo(ix, 0.0); x.quadraticCurveTo((ix + px) / 2, -0.03, px, -0.034); x.lineTo(ox, 0.006);
+        x.lineTo(px, -0.014); x.quadraticCurveTo((ix + px) / 2, -0.004, ix, 0.024); x.closePath(); x.fill();
+      } else penStroke(x, -0.085, 0.004, 0, -0.014, 0.085, 0.004, 0.027);
+      x.restore();
     }
     const kind = m === "slash" ? "slash" : blink > 0.92 ? "line" : face.eyes;
     if (kind === "slash") {
@@ -330,6 +355,20 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
       x.restore(); }
     x.restore();
   }
+  if (ink?.nose) {   // a nose: the bridge's edge on the side the face is turned to, and a short hook back under the tip
+    const s1 = dx < -0.004 ? -1 : 1, nx = 1.25 * dx;
+    x.save(); x.fillStyle = ink.nose; x.strokeStyle = ink.nose;
+    penStroke(x, nx + s1 * 0.004, ey + 0.035, nx + s1 * 0.03, ey + 0.1, nx + s1 * 0.028, ey + 0.17, 0.007);
+    penStroke(x, nx + s1 * 0.028, ey + 0.17, nx + s1 * 0.01, ey + 0.19, nx - s1 * 0.03, ey + 0.178, 0.009);
+    x.restore();
+  }
+  if (ink?.tilak) {   // a narrow U from between the brows to the hairline, and a centre line
+    const tx = 1.15 * dx, y0 = ey - 0.09 * EYE, y1 = ink.tilak.top ?? -0.25, hw = 0.022;   // stops at the hairline: the face layer draws over hair and hats
+    x.save(); x.strokeStyle = ink.tilak.color; x.lineWidth = 0.011;
+    x.beginPath(); x.moveTo(tx - hw * comp, y1); x.lineTo(tx - hw * comp, y0 - 0.02); x.quadraticCurveTo(tx, y0 + 0.012, tx + hw * comp, y0 - 0.02); x.lineTo(tx + hw * comp, y1); x.stroke();
+    if (ink.tilak.center) { x.strokeStyle = ink.tilak.center; x.lineWidth = 0.009; x.beginPath(); x.moveTo(tx, y0 - 0.03); x.lineTo(tx, y1); x.stroke(); }
+    x.restore();
+  }
   if (face.bindi) {   // a dot between the brows, with a thin ink edge
     x.save(); x.fillStyle = face.bindi; x.strokeStyle = LINE; x.lineWidth = 0.006; x.beginPath(); x.arc(dx, ey - 0.15 - (face.brows?.height ?? 0) * 0.5, 0.022, 0, Math.PI * 2); x.fill(); x.stroke(); x.restore();
   }
@@ -369,8 +408,8 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   }
   // mouth: slides 1.43 times as far as the eyes
   const w0: Record<string, number> = { smirk: 0.07, line: 0.1, wavy: 0.2, teeth: 0.25, o: 0.07, laugh: 0.24, smile: 0.2, talk: 1, frown: 0.15, shout: 0.21 };
-  const w = w0[face.mouth] * (face.mouthScale ?? 1), open = face.mouthOpen ?? 1;
-  x.save(); x.translate(1.43 * dx + (face.mouthX ?? 0) * comp, 0.158 + dy * 1.1); x.rotate(face.mouthTilt ?? 0); x.scale(comp, 1);
+  const w = w0[face.mouth] * (face.mouthScale ?? 1) * (ink?.mouthW ?? 1), open = face.mouthOpen ?? 1;
+  x.save(); x.translate(1.43 * dx + (face.mouthX ?? 0) * comp, (ink?.mouthY ?? 0.158) + dy * 1.1); x.rotate(face.mouthTilt ?? 0); x.scale(comp, 1);
   if (mark && mark.t === "mustache") for (const sg of [-1, 1]) { // handlebar mustache: works as the nose (sheet §6)
     x.beginPath(); x.moveTo(0, -0.08); x.bezierCurveTo(sg * 0.06, -0.105, sg * 0.15, -0.06, sg * 0.2, -0.112); x.bezierCurveTo(sg * 0.19, -0.03, sg * 0.08, -0.022, 0, -0.048); x.closePath(); x.fill();
   }
@@ -378,6 +417,10 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   if (face.mouth === "smirk") { x.fillStyle = MOUTH; penStroke(x, -w / 2, 0.008, 0, -0.018, w / 2, 0.01, 0.028); }
   else if (face.mouth === "line") { x.fillStyle = MOUTH; penStroke(x, -w / 2, 0, 0, 0.003, w / 2, 0, 0.026); }
   else if (face.mouth === "smile") { x.fillStyle = MOUTH; penStroke(x, -w / 2, -0.01, 0, 0.07 * (face.mouthOpen ?? 1), w / 2, -0.02, 0.026); }
+  if (ink?.lips && (face.mouth === "smile" || face.mouth === "line")) {   // a short lower lip under the mouth
+    const y0 = face.mouth === "smile" ? 0.035 * (face.mouthOpen ?? 1) + 0.034 : 0.036;
+    x.save(); x.fillStyle = ink.lips; x.strokeStyle = ink.lips; penStroke(x, -w * 0.18, y0, 0, y0 + 0.016, w * 0.18, y0, 0.008); x.restore();
+  }
   else if (face.mouth === "frown") { x.fillStyle = MOUTH; penStroke(x, -w / 2, 0.03, 0, -0.035, w / 2, 0.026, 0.026); }
   else if (face.mouth === "shout") {
     // open and pulled down at the corners (anger, a rebuke shouted): the top edge arches up, the upper teeth show

@@ -6,6 +6,7 @@
 //   ARJUNA   the warrior: crown with points, red tunic under a gold breastplate, the bow (Gandiva) in his left hand,
 //            a quiver on his back.
 import type { Style3 } from "../kit/character/build";
+import type { FaceInk } from "../kit/character/paint";
 import type { Face } from "../kit/character/skeleton";
 
 const BASE = {
@@ -19,7 +20,15 @@ export interface Figure { style: Style3; face: Face }
  *  plate this dark, so his features have their own colours (FaceInk): the whites of the lotus eyes carry the eyes,
  *  the brows are near-black (they still read, and light brows looked aged), the mouth is a warm rose. */
 export const KRISHNA_SKIN = "#2A3350";
-export const KRISHNA_INK = { brow: "#0C0A14", mouth: "#E0998E", eyeWhite: "#FBF7EE", pupil: "#100C16", line: "#E0998E" };
+export const KRISHNA_INK: FaceInk = {
+  brow: "#0C0A14", mouth: "#E0998E", eyeWhite: "#FBF7EE", pupil: "#100C16", line: "#E0998E",
+  // his own cut (Shreyash, 2026-12-14: features were too close together with too much empty face around them;
+  // make him handsome, with sharp features): wider-set, larger eyes, tapered angular brows, a nose, the mouth lower
+  // and defined, on a longer face with a jaw (KRISHNA.style.jaw)
+  sep: 0.36, eye: 1.2, eyeY: 0.005, mouthY: 0.275, mouthW: 1.05,
+  browShape: "sharp", browLen: 1.1, nose: "#4D5B86", lips: "#B97670",
+  tilak: { color: "#EFE3C6", center: "#C8323C" },   // the Vaishnava tilak: sandal-paste U with a red line
+};
 
 /** Krishna's expressions. Calm and pleasant is his resting face; the others are for the moments a script calls for.
  *  Change between them with faceChange (kit/character/motion.ts): the eyes change inside a blink, the mouth after. */
@@ -37,6 +46,7 @@ export const KRISHNA: Figure = {
     skin: KRISHNA_SKIN,
     skinShade: [0.93, 0.94, 0.98],
     faceInk: KRISHNA_INK,
+    jaw: 0.75,
     width: 1.0,
     clothes: [
       { t: "plain", color: "#D9B455" },                                          // yellow silk
