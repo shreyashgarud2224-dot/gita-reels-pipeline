@@ -256,9 +256,13 @@ npm run tear:idea5      # no torn frames
 npm run mix:idea5       # voice + music + effects onto the picture
 ```
 
-**Narada and Hanuman are named, not shown.** The script names two renunciates the Gita was *not* given to. Rather
-than invent two characters for four seconds, the picture stays on the man who did get it. It reads as a deliberate
-choice instead of a thin one, and it costs nothing to build. Showing them is a later decision, not a gap.
+**Narada and Hanuman are in the cast now (`cast/gita.ts`).** The script names two renunciates the Gita was *not*
+given to, and Shreyash asked for them on screen rather than only in the narration (2026-12-14). Both are built from
+the same parts as Krishna and Arjuna, with the markers that read in half a second: Narada is the saffron sage with
+the veena and no crown, Hanuman is the vanara — a red-orange face with a pale muzzle, side-set ears, a tail over the
+shoulder and the mace. New `Style3` pieces carry the props (`ears`, `tail`, `mace`, `veena`), and `FaceInk.muzzle`
+draws the muzzle under the mouth. Review compositions: `NewCast`, `NewFaces`, `LineUp` in `shorts/sets`. Both have
+five expressions each; Hanuman's rest is `devoted`, not ferocity. Draft sheet is `pipeline-tests/characters-newcast/`.
 
 **The chariot's canopy stands on four gold posts** at x = ±0.70, z = ±0.62. A camera not aimed between the near
 pair puts a post through somebody's face, and a post landing BETWEEN two faces splits the frame in half. Every

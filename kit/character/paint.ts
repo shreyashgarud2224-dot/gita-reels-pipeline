@@ -242,6 +242,9 @@ export interface FaceInk {
   lips?: string;
   /** a tilak: a narrow U from between the brows up the forehead, with a line of `center` colour inside it */
   tilak?: { color: string; center?: string; top?: number };
+  /** a lighter muzzle pad over the lower face, with two nostrils (a vanara). It is drawn under the mouth, so the mouth
+   *  and the lower lip land on it, and it slides with the mouth. `y` is its centre below the mouth (D). */
+  muzzle?: { color: string; edge?: string; w?: number; h?: number; y?: number };
 }
 export function drawFace(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark, ink?: FaceInk): HTMLCanvasElement {
   const N = 512, c = canvas2d(N, N), x = c.getContext("2d")!;
@@ -404,6 +407,16 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     x.translate(px, py); x.rotate((q.tilt ?? 0) + Math.atan(k) * 0.5); x.scale(comp, 1);
     x.fillStyle = "#1F1A22"; x.beginPath(); x.moveTo(-0.108, -0.06); x.quadraticCurveTo(0, -0.095, 0.108, -0.06); x.quadraticCurveTo(0.112, 0.06, 0, 0.108); x.quadraticCurveTo(-0.112, 0.06, -0.108, -0.06); x.closePath(); x.fill();
     x.strokeStyle = "rgba(255,255,255,0.2)"; x.lineWidth = 0.011; x.beginPath(); x.moveTo(-0.075, -0.035); x.quadraticCurveTo(-0.02, -0.062, 0.05, -0.05); x.stroke();
+    x.restore();
+  }
+  if (ink?.muzzle) {   // the muzzle: drawn BEFORE the mouth, so the mouth sits on it, and kept clear of the eyes — the
+    // eyes are already down, and a pad that reached between them, as a real muzzle does, would paint over their lids
+    const mz = ink.muzzle, mw = mz.w ?? 0.27, mh = mz.h ?? 0.135;
+    x.save(); x.translate(1.43 * dx, (ink.mouthY ?? 0.158) + (mz.y ?? 0.045) + dy * 1.1); x.scale(comp, 1);
+    x.fillStyle = mz.color; x.strokeStyle = mz.edge ?? LINE; x.lineWidth = 0.013;
+    x.beginPath(); x.ellipse(0, 0, mw, mh, 0, 0, Math.PI * 2); x.fill(); x.stroke();
+    x.fillStyle = mz.edge ?? LINE;
+    for (const sg of [-1, 1]) { x.beginPath(); x.ellipse(sg * 0.052, -mh * 0.52, 0.017, 0.012, sg * 0.5, 0, Math.PI * 2); x.fill(); }
     x.restore();
   }
   // mouth: slides 1.43 times as far as the eyes

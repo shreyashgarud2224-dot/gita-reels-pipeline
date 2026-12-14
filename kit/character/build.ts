@@ -40,6 +40,14 @@ export interface Style3 {
   jaw?: number;
   /** a quiver of arrows slung diagonally across the back */
   quiver?: { color: string; trim?: string; fletch?: string };
+  /** vanara ears: two flattened discs at the sides of the head ball, lit like the face plate */
+  ears?: { color?: string; inner?: string; r?: number; y?: number };
+  /** a long tail that leaves the hips, sweeps out to one side and curls up over the shoulder */
+  tail?: { color: string; tip?: string; length?: number; side?: 1 | -1; thick?: number };
+  /** a mace (gada) held upright in one hand: shaft, collar and a heavy head */
+  mace?: { color: string; trim?: string; hand?: "L" | "R"; length?: number; head?: number };
+  /** a veena carried in one hand: a round gourd by the hand and a long neck across the body */
+  veena?: { body: string; neck: string; trim?: string; hand?: "L" | "R"; length?: number; side?: 1 | -1 };
 }
 export const RED_PIRATE: Style3 = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: "#FBF6F1", skinShade: [0.916, 0.89, 0.946] };
 export const BLUE_PIRATE: Style3 = { stripeA: "#384786", stripeB: "#F5ECE8", bandana: "#2C8ADC", dots: "#F4F4FB", skin: "#FDF8F5", skinShade: [0.9, 0.885, 0.95], width: 1.04 };
@@ -110,6 +118,13 @@ const CAP_R = 0.508, CAP_RY = 0.462, CAP_THETA = 1.47, CAP_Y = 0.012, CAP_TILT =
 const CAP_NAPE = 2.5, limBandana = (phi: number) => CAP_THETA + (CAP_NAPE - CAP_THETA) * backness(phi), limBandanaU = (u: number) => limBandana(u * 2 * Math.PI - Math.PI / 2);
 function bandanaCapGeo(extra: number): THREE.BufferGeometry {
   return capGeo(CAP_R, CAP_RY, limBandana, { extra, more: extra > 0 ? 0.05 : 0, seg: 96, rows: 28, phi0: -Math.PI / 2, vTot: 2 * CAP_THETA, low: extra > 0 ? [1.55, 1.8, 0.008] : undefined });
+}
+
+/** Up and sideways inside the plane that faces the camera: anything drawn with these reads as a flat shape beside the
+ *  character, never foreshortened into the lens. `side` +1 puts the sideways axis on the image-left of a face-on figure. */
+function camPlane(toCam: THREE.Vector3, side = 1) {
+  const ey = new THREE.Vector3(0, 1, 0).addScaledVector(toCam, -toCam.y).normalize();
+  return { ey, ex: new THREE.Vector3().crossVectors(ey, toCam).normalize().multiplyScalar(side) };
 }
 
 /** Torso frame at height s. */
@@ -237,6 +252,21 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
       const f = new THREE.Mesh(ballFineOf(), fMat); f.position.copy(tip).addScaledVector(dir, -0.05); f.quaternion.copy(rot); f.scale.set(0.035, 0.09, 0.012); g.add(f);
     }
   }
+  if (sty.tail) {   // tail: out of the hips, around to one side and up over the shoulder. It lies in the plane facing the
+    // camera, so it always reads as a tail; a tail that followed the body's back would point into the lens head-on.
+    const tl = sty.tail, L = tl.length ?? 1, w = sty.width ?? 1, { ey, ex } = camPlane(toCam0, tl.side ?? 1);
+    const base = frame(jt, M.spineLen * 0.1).p.clone().addScaledVector(ex, M.rmax * w * 0.45).addScaledVector(ey, -0.04);
+    const K: [number, number][] = [[0, 0], [0.34, -0.18], [0.70, -0.12], [0.92, 0.20], [0.98, 0.62], [0.84, 0.98], [0.56, 1.14], [0.32, 1.02], [0.30, 0.84]];
+    const pts = K.map(([a, b]) => base.clone().addScaledVector(ex, a * L).addScaledVector(ey, b * L));
+    const curve = new THREE.CatmullRomCurve3(pts), r = (tl.thick ?? 1) * 0.052;
+    const geo = new THREE.TubeGeometry(curve, 72, r, 8, false), shell = new THREE.TubeGeometry(curve, 72, r + 0.024, 8, false); trash.push(geo, shell);
+    const tMat = once(`tail|${tl.color}|${kl}`, () => paintMat({ color: tl.color, shade: [0.72, 0.6, 0.6], bright: 0.04, rim: 0.12, paint: 0.6, light: env.light }));
+    const tipMat = once(`tailT|${tl.tip ?? tl.color}|${kl}`, () => paintMat({ color: tl.tip ?? tl.color, shade: [0.78, 0.66, 0.62], bright: 0.06, rim: 0.14, paint: 0.6, light: env.light }));
+    g.add(new THREE.Mesh(geo, tMat), new THREE.Mesh(shell, inkInner));
+    for (const [sc, mat] of [[r * 1.5 + 0.024, inkInner], [r * 1.5, tipMat]] as const) {
+      const me = new THREE.Mesh(ballFineOf(), mat); me.position.copy(pts[pts.length - 1]); me.scale.setScalar(sc); g.add(me);
+    }
+  }
   stroke(gt, bg, [jt.hipR, jt.kneeR, jt.ankleR], M.stroke, ink);
   stroke(gt, bg, [jt.hipL, jt.kneeL, jt.ankleL], M.stroke, ink);
   stroke(gt, bg, [jt.ankleR, jt.toeR], M.stroke * 1.1, ink);
@@ -261,6 +291,49 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
     for (const t of [-1, 1]) { const m = new THREE.Mesh(ballFineOf(), trimMat); m.position.copy(pts[t < 0 ? 0 : 16]); m.scale.setScalar(0.065); g.add(m); }
     for (const t of [-0.12, 0.12]) { const m = new THREE.Mesh(ballFineOf(), trimMat); m.position.copy(hand).addScaledVector(ey, t * L / 2).addScaledVector(d, -B * t * t); m.scale.set(0.07, 0.1, 0.07); g.add(m); }
     stroke(gt, bg, [pts[1], pts[15]], 0.01, ink);   // the string
+  }
+  if (sty.mace) {   // mace (gada): upright through the hand in the plane facing the camera — shaft, collar, heavy head
+    const mc = sty.mace, hand = mc.hand === "L" ? jt.handL : jt.handR, L = mc.length ?? 1.15, HR = mc.head ?? 0.19;
+    const { ey } = camPlane(toCam0);
+    const foot = hand.clone().addScaledVector(ey, -L * 0.34), top = hand.clone().addScaledVector(ey, L * 0.66);
+    const mMat = once(`mace|${mc.color}|${kl}`, () => paintMat({ color: mc.color, shade: [0.7, 0.6, 0.62], bright: 0.06, rim: 0.16, paint: 0.8, light: env.light }));
+    const tMat = once(`maceT|${mc.trim ?? "#C9A54E"}|${kl}`, () => paintMat({ color: mc.trim ?? "#C9A54E", shade: [0.8, 0.62, 0.5], bright: 0.1, rim: 0.26, paint: 0.8, light: env.light }));
+    const curve = new THREE.CatmullRomCurve3([foot, hand.clone(), top]);
+    const geo = new THREE.TubeGeometry(curve, 16, 0.042, 8, false), shell = new THREE.TubeGeometry(curve, 16, 0.066, 8, false); trash.push(geo, shell);
+    g.add(new THREE.Mesh(geo, mMat), new THREE.Mesh(shell, inkInner));
+    const headAt = top.clone().addScaledVector(ey, HR * 0.82);
+    for (const [sc, mat] of [[HR + 0.026, inkInner], [HR, tMat]] as const) {
+      const me = new THREE.Mesh(ballFineOf(), mat); me.position.copy(headAt); me.scale.set(sc, sc * 1.1, sc); g.add(me);
+    }
+    for (const [at, sx, sy] of [[top, 0.075, 0.03], [foot, 0.06, 0.035]] as const) {
+      const me = new THREE.Mesh(ballFineOf(), tMat); me.position.copy(at); me.scale.set(sx, sy, sx); g.add(me);
+    }
+  }
+  if (sty.veena) {   // veena: a big round gourd cradled at the hand and a long neck rising almost straight up, leaned a
+    // little towards the body. It reads as an instrument because the gourd is large and the frets cross the neck —
+    // a thin stick with a knob on the end read as a mace.
+    const vn = sty.veena, hand = vn.hand === "R" ? jt.handR : jt.handL, L = vn.length ?? 1.6, sd = vn.side ?? 1;
+    const { ey, ex } = camPlane(toCam0, sd);
+    const u = ey.clone().multiplyScalar(0.9).addScaledVector(ex, 0.36).normalize();   // up and out past the shoulder, clear of the body
+    const across = new THREE.Vector3().crossVectors(u, toCam0).normalize().multiplyScalar(sd);
+    const gourd = hand.clone().addScaledVector(u, -0.1).addScaledVector(ex, 0.04), tip = gourd.clone().addScaledVector(u, L);
+    const bMat = once(`veenaB|${vn.body}|${kl}`, () => paintMat({ color: vn.body, shade: [0.7, 0.58, 0.56], bright: 0.06, rim: 0.18, paint: 0.8, light: env.light }));
+    const nMat = once(`veenaN|${vn.neck}|${kl}`, () => paintMat({ color: vn.neck, shade: [0.72, 0.6, 0.58], bright: 0.05, rim: 0.14, paint: 0.8, light: env.light }));
+    const tMat = once(`veenaT|${vn.trim ?? "#D9B24E"}|${kl}`, () => paintMat({ color: vn.trim ?? "#D9B24E", shade: [0.8, 0.62, 0.5], bright: 0.1, rim: 0.26, paint: 0.8, light: env.light }));
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across, u, toCam0.clone()));
+    const neck = new THREE.CatmullRomCurve3([gourd.clone().addScaledVector(u, 0.18), gourd.clone().lerp(tip, 0.55), tip]);
+    const geo = new THREE.TubeGeometry(neck, 24, 0.04, 8, false), shell = new THREE.TubeGeometry(neck, 24, 0.064, 8, false); trash.push(geo, shell);
+    g.add(new THREE.Mesh(geo, nMat), new THREE.Mesh(shell, inkInner));
+    for (const [sc, mat] of [[0.32, inkInner], [0.29, bMat]] as const) {   // the gourd: a big ball, a touch flattened to the camera
+      const me = new THREE.Mesh(ballFineOf(), mat); me.position.copy(gourd); me.quaternion.copy(q); me.scale.set(sc, sc * 0.94, sc * 0.72); g.add(me);
+    }
+    { const r = new THREE.Mesh(ballFineOf(), tMat); r.position.copy(gourd).addScaledVector(u, 0.2); r.quaternion.copy(q); r.scale.set(0.12, 0.05, 0.1); g.add(r); }   // the join ring at the top of the gourd
+    for (const [sc, mat] of [[0.08, inkInner], [0.062, tMat]] as const) {   // the small peg box at the far end
+      const me = new THREE.Mesh(ballFineOf(), mat); me.position.copy(tip); me.quaternion.copy(q); me.scale.set(sc, sc * 1.4, sc * 0.8); g.add(me);
+    }
+    const nd = tip.clone().sub(gourd).normalize();   // frets across the neck, and the strings down it
+    for (let i = 1; i <= 7; i++) { const c = gourd.clone().lerp(tip, i / 8); stroke(gt, bg, [c.clone().addScaledVector(across, -0.045), c.clone().addScaledVector(across, 0.045)], 0.006, ink); void nd; }
+    for (const t of [-0.02, 0.02]) stroke(gt, bg, [gourd.clone().addScaledVector(u, 0.2).addScaledVector(across, t), tip.clone().addScaledVector(across, t)], 0.005, ink);
   }
   if (pose.reins) {   // reins: from each hand to its points, sagging under their own weight
     for (const [h, list] of [[jt.handR, pose.reins.R], [jt.handL, pose.reins.L]] as const) for (const q of list ?? []) {
@@ -323,6 +396,24 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   // its own light, so the plate can stay bright while the costume and the set take the real light.
   skin.userData.plate = true;
   g.add(skin);
+  if (sty.ears) {   // vanara ears: flattened discs at the sides of the head ball, outside the face ellipse so they always
+    // show. They are marked `plate` too, so they take the face's own light and match the muzzle instead of the costume.
+    const er = sty.ears, R = er.r ?? 0.17, yAt = er.y ?? -0.02;
+    const eMat = er.color ? once(`ear|${er.color}|${kl}`, () => paintMat({ color: er.color!, shade: sty.skinShade, bright: 0.012, rim: 0.0, paint: 0.3, light: env.light })) : skinMat;
+    const iMat = once(`earIn|${er.inner ?? "#00000000"}|${kl}`, () => paintMat({ color: er.inner ?? sty.skin, shade: [0.8, 0.7, 0.7], bright: 0.0, rim: 0.0, paint: 0.4, light: env.light }));
+    for (const side of [-1, 1]) {
+      // out at the very edge of the head and nudged towards the camera, so the ear clears the head ball instead of
+      // hiding behind it; raised a little so it sits where an ear sits, not at the jaw
+      const at = head.position.clone().addScaledVector(xf0, side * (DIM.headR + R * 0.28) * kc).addScaledVector(yf0, yAt * kc).addScaledVector(toCam, 0.12 * kc);
+      for (const [sc, mat] of [[R + 0.05, inkInner], [R, eMat], ...(er.inner ? [[R * 0.5, iMat] as const] : [])] as const) {
+        const me = new THREE.Mesh(ballFine, mat); me.position.copy(at); me.quaternion.copy(ring.quaternion);
+        me.scale.set(sc * 0.7 * kc, sc * kc, sc * 0.4 * kc);
+        if (mat === eMat || mat === iMat) me.userData.plate = true;
+        if (mat === iMat) me.position.addScaledVector(toCam, 0.03);
+        g.add(me);
+      }
+    }
+  }
   // bandana: cap with polka dots, gradient and a sheen patch; ink edge; knot at the back
   if (sty.hair) head.add(makeHair(sty.hair, env.light));
   if (sty.hat) { const o = makeHat(sty.hat, env.light); o.position.y += pose.head?.hatY ?? 0; o.rotation.x += pose.head?.hatTilt ?? 0; head.add(o); }
